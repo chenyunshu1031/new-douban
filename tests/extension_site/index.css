@@ -1,0 +1,69 @@
+:root {
+  font: 15px/1.6 "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  color: #193b32;
+  background: #f5f7f3;
+  --green: #10624a;
+  --muted: #577067;
+  --line: #e1e9e2;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, ol { margin: 0; }
+header { border-bottom: 1px solid var(--line); background: #fff; }
+main, .bar { margin: auto; width: min(1056px, 92%); }
+.bar, .brand, .title, .heading, .actions { display: flex; align-items: center; gap: 12px; }
+.bar, .title, .heading { justify-content: space-between; }
+.bar { height: 70px; }
+.brand { font-size: 21px; color: #104e3d; font-weight: 700; gap: 9px; }
+.brand span { border-left: 1px solid #ccd9d2; padding-left: 15px; margin-left: 7px; line-height: 1.2; font-size: 15px; font-weight: 400; }
+.mode { background: #e9f3e7; color: #215b43; font-weight: 600; border-radius: 20px; padding: 4px 13px; font-size: 13px; }
+.heading { margin: 34px 0 24px; }
+h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.5; letter-spacing: .02em; }
+h2 { font-size: 18px; }
+h3 { font-size: 20px; margin-bottom: 5px; }
+p, .title span, time { color: var(--muted); font-size: 14px; }
+button { border: none; border-radius: 10px; cursor: pointer; min-height: 46px; padding: 0 28px; background: var(--green); color: #fff; font: inherit; font-weight: 600; }
+button:hover { background: #084e39; }
+button:disabled { cursor: default; background: #e3ece5; color: #49665a; }
+#stop { background: white; color: #894127; border: 1px solid #d6ded6; }
+:is(button, a):focus-visible { outline: 3px solid #ae6f1b; outline-offset: 3px; }
+.grid { display: grid; grid-template-columns: 41fr 59fr; gap: 22px; margin-bottom: 40px; }
+.panel { min-width: 0; padding: 22px 26px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+.title span, time, .num { font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; height: 6px; border: none; margin: 15px 0 10px; }
+progress::-webkit-progress-bar { background: #edf1ed; border-radius: 7px; }
+progress::-webkit-progress-value { background: var(--green); border-radius: 7px; transition: width .18s ease; }
+ol { list-style: none; padding: 0; }
+li { min-height: 46px; display: grid; grid-template-columns: 24px 1fr 42px 20px; gap: 12px; align-items: center; border-bottom: 1px solid #edf1ee; }
+li:last-of-type, li:nth-last-child(2) { border-bottom: 0; }
+.num { font-size: 13px; color: #678075; }
+a { color: inherit; text-underline-offset: 4px; }
+li a { display: flex; align-items: center; text-decoration: none; font-weight: 550; min-height: 44px; }
+a:hover, li.current a, #export { color: var(--green); text-decoration: underline; }
+.flag { display: grid; place-items: center; height: 18px; width: 18px; border-radius: 50%; border: 1px solid #cfdbd3; }
+.current .flag { background: #fabf64; border-color: #cf9349; }
+.done .flag { border: 0; color: white; background: var(--green); }
+.done .flag::after { content: "✓"; font: 700 13px sans-serif; }
+.detail { display: flex; flex-direction: column; }
+#empty { background: #f3f7ef; border-radius: 13px; margin: 16px 0; min-height: 320px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+#empty svg { margin-bottom: 20px; }
+#preview { display: block; width: 100%; border: 0; height: 388px; flex: 1 0 388px; margin: 14px 0; }
+.summary { padding: 13px 16px; background: #eaf4ec; border-radius: 12px; }
+.summary strong { color: var(--green); }
+.summary p { margin-top: 3px; overflow-wrap: anywhere; }
+#export { display: inline-block; margin-top: 5px; font-weight: 600; font-size: 14px; }
+body[data-state="error"] .summary { background: #fff2e8; }
+body[data-state="error"] .summary strong { color: #893916; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; gap: 14px; }
+  .heading { flex-direction: column; align-items: stretch; margin: 22px 0 16px; }
+  #start { flex: 1; }
+  .panel { padding: 18px; }
+  .brand span { display: none; }
+  .bar { height: 58px; }
+  .detail { grid-row: 1; }
+  #preview { height: 470px; flex-basis: 470px; }
+  #empty { min-height: 240px; }
+  #empty svg { width: 138px; }
+}
+@media (prefers-reduced-motion: reduce) { progress::-webkit-progress-value { transition: none; } }

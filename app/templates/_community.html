@@ -1,0 +1,123 @@
+{% from "_film.html" import cover %}
+
+{% macro csrf_input(proof, path) -%}
+  <input type="hidden" name="csrf" value="{{ proof(path) }}">
+{%- endmacro %}
+
+{% macro member_link(uid, nickname) -%}
+  {% if uid %}<a class="author-link" href="/people/{{ uid }}">{{ nickname }}</a>{% else %}{{ nickname }}{% endif %}
+{%- endmacro %}
+
+{% macro follow(uid, person, following, followers, via, proof) %}
+  {% if person and uid != person.user_id %}
+    {% set path = '/people/' ~ uid ~ '/follow' %}
+    {% set on = uid in following %}
+    <form class="follow-form" action="{{ path }}" method="post">
+      {{ csrf_input(proof, path) }}
+      <input type="hidden" name="via" value="{{ via }}">
+      <button type="submit" class="social-btn {{ 'subtle' if on }}" name="op" value="{{ 'unfollow' if on else 'follow' }}"
+              aria-pressed="{{ 'true' if on else 'false' }}">
+        {% if on %}取消关注{% else %}<span aria-hidden="true">＋</span>{{ '回关' if uid in followers else '关注' }}{% endif %}
+      </button>
+    </form>
+  {% elif not person %}
+    <a class="social-btn subtle" href="/login?next=/people/{{ uid }}">登录关注</a>
+  {% endif %}
+{% endmacro %}
+
+{% macro heart(row, person, via, proof) %}
+  {% if row.review_id and row.likes is defined %}
+    {% set available = person and row.author_id and person.user_id != row.author_id and via != 'me' %}
+    <div class="reaction" data-review="{{ row.review_id }}">
+    {% if available %}
+      {% set path = '/movies/' ~ row.work_id ~ '/reviews/' ~ row.review_id ~ '/like' %}
+      <form method="post" action="{{ path }}" class="like-form">
+        {{ csrf_input(proof, path) }}
+        <input type="hidden" name="via" value="{{ via }}">
+        <button type="submit" name="op" value="{{ 'unlike' if row.liked else 'like' }}"
+                aria-pressed="{{ 'true' if row.liked else 'false' }}" class="like-control"
+                title="{{ '取消点赞' if row.liked else '点赞' }}">
+    {% else %}<span class="like-control fixed">{% endif %}
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.9 13C-1 8.1 4.9 1.3 10.1 5.2L12 7l1.9-1.8C19.1 1.3 25 8.1 20.1 13Z"/></svg>
+      <span class="like-label">{{ ('已赞' if row.liked else '点赞') if available else '赞' }}</span>
+      <span class="like-count" aria-live="polite">{{ row.likes }}</span>
+    {% if available %}</button></form>{% else %}</span>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro reason(initial='') %}
+  <label class="social-input">推荐语 <span>选填，最多 1000 字</span>
+    <textarea name="reason" rows="2" data-max="1000" placeholder="为什么推荐这部电影？">{{ initial or '' }}</textarea>
+  </label>
+{% endmacro %}
+
+{% macro collection_editor(proof, current=none, movie=none) %}
+  {% set path = ('/collections/' ~ current.collection_id ~ '/edit') if current else
+                ('/movies/' ~ movie ~ '/collections/new') if movie else '/collections' %}
+  <details class="social-editor list-editor">
+    <summary>{{ '编辑豆列' if current else '新建豆列' }}</summary>
+    <form method="post" action="{{ path }}" class="social-form">
+      {{ csrf_input(proof, path) }}
+      <label class="social-input">名称
+        <input type="text" name="name" value="{{ current.name if current else '' }}" required
+               data-max="160" placeholder="例如，适合周末重看的电影">
+      </label>
+      <label class="social-input">简介
+        <textarea name="description" required rows="3" data-max="2000" placeholder="介绍一下这份豆列">{{ current.description if current else '' }}</textarea>
+      </label>
+      {% if movie %}{{ reason() }}{% endif %}
+      <button type="submit" class="social-btn">{{ '保存修改' if current else '创建并加入' if movie else '创建豆列' }}</button>
+    </form>
+  </details>
+{% endmacro %}
+
+{% macro save_movie(proof, film, choices) %}
+  {% set path = '/movies/' ~ film.work_id ~ '/collections' %}
+  <details class="social-editor save-movie">
+    <summary>
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5V3Zm7 3v7m-3.5-3.5h7"/></svg>加入豆列
+    </summary>
+    {% if choices %}
+      {% if choices|rejectattr('included')|list %}
+        <form method="post" action="{{ path }}" class="social-form">
+          {{ csrf_input(proof, path) }}
+          <label class="social-input">我的豆列
+            <select name="collection" required>
+              {% for choice in choices %}
+                <option value="{{ choice.collection_id }}" {% if choice.included %}disabled{% endif %}>{{ choice.name }}{{ '（已加入）' if choice.included }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          {{ reason() }}
+          <button type="submit" class="social-btn">加入选中豆列</button>
+        </form>
+      {% endif %}
+      {% for choice in choices if choice.included %}
+        <a class="already-in" href="/collections/{{ choice.collection_id }}">已加入《{{ choice.name }}》</a>
+      {% endfor %}
+    {% else %}<p class="quiet">新建豆列后，这部电影会自动加入。</p>{% endif %}
+    {{ collection_editor(proof, movie=film.work_id) }}
+  </details>
+{% endmacro %}
+
+{% macro list_card(item) %}
+  <article class="list-card">
+    <div class="list-card-copy">
+      <h3><a href="/collections/{{ item.collection_id }}">{{ item.name }}</a></h3>
+      <p>{{ item.description }}</p>
+      <div class="list-meta">
+        {% if item.owner_id %}{{ member_link(item.owner_id, item.nickname) }}{% endif %}
+        <span>{{ item.size }} 部电影</span>
+        <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at|localtime }}</time>
+      </div>
+    </div>
+    {% if item.covers %}
+      <a class="list-stack" href="/collections/{{ item.collection_id }}" aria-label="查看豆列 {{ item.name }}">
+        {% for movie in item.covers[:3] %}{{ cover(movie) }}{% endfor %}
+      </a>
+    {% else %}
+      <span class="empty-cover" aria-hidden="true"><svg viewBox="0 0 32 32" width="34" height="34"><path d="M5 5h17v21H5ZM9 10h9M9 15h9M9 20h6M26 9v20H9"/></svg></span>
+    {% endif %}
+  </article>
+{% endmacro %}

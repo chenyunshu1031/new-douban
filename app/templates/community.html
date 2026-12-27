@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% from "_film.html" import cover, directors, starbar %}
+{% from "_community.html" import csrf_input, member_link, follow, heart, collection_editor, list_card, reason %}
+{% set titles = {'collections':'豆列广场','collection':collection.name if collection else '',
+                 'user':member.nickname if member else '', 'people':'发现影友','following':'我的关注',
+                 'followers':'我的粉丝','feed':'好友动态'} %}
+{% block title %}{{ titles[section] }}{% endblock %}
+{% block content %}
+<div class="community" data-enter>
+  <nav class="social-nav" aria-label="社区导航">
+    {% for tab, label in [('feed','好友动态'),('collections','豆列'),('people','影友'),('following','关注'),('followers','粉丝')] %}
+      {% if person or tab not in ('following','followers') %}
+        <a href="/{{ tab }}" {% if tab == section or (section,tab) in [('user','people'),('collection','collections')] %}aria-current="page"{% endif %}>
+          {{ label }}{% if tab in ('following','followers') %} <span>{{ (following if tab == 'following' else followers)|length }}</span>{% endif %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+  {% if notice %}<p class="saved community-notice" role="status">{{ notice }}</p>{% endif %}
+  {% if section == 'collections' %}
+    <header class="social-heading">
+      <h1>豆列广场</h1>
+      {% if person %}<a href="/me?tab=lists">我的豆列 →</a>{% else %}<a href="/login?next=/collections">登录创建豆列</a>{% endif %}
+    </header>
+    {% if person %}{{ collection_editor(proof) }}{% endif %}
+    <div class="list-gallery">
+      {% for item in lists %}{{ list_card(item) }}
+      {% else %}<div class="social-empty">
+        <svg width="84" height="70" viewBox="0 0 84 70" aria-hidden="true">
+          <circle cx="42" cy="36" r="33" fill="#e4f1e5" stroke="none"/>
+          <g stroke="#28644d"><rect x="19" y="20" width="29" height="39" rx="4" transform="rotate(-12 19 20)" fill="#f6cd7b"/>
+          <rect x="33" y="12" width="30" height="42" rx="4" transform="rotate(7 33 12)" fill="#fffefa"/>
+          <path d="M41 14l-2 16 6-4 5 5 2-16Z" fill="#32805e"/><path d="m36 38 17 2m-18 4 10 1"/></g>
+        </svg>
+        <h2>还没有公开豆列</h2><p>把喜欢的电影收在一起，写下推荐理由。</p>
+        <a class="browse-link" href="/movies">去电影库选片 →</a></div>{% endfor %}
+    </div>
+  {% elif section == 'collection' %}
+    <article class="collection-page">
+      <header class="collection-head">
+        <h1>{{ collection.name }}</h1>
+        <div class="list-meta">
+          {{ member_link(collection.owner_id, collection.nickname) }}
+          <span>{{ entries|length }} 部电影</span>
+          <span>创建于 <time datetime="{{ collection.created_at.isoformat() }}">{{ collection.created_at|localtime }}</time></span>
+        </div>
+        <p>{{ collection.description }}</p>
+      </header>
+      {% if owner %}
+      <div class="list-tools">
+        {% if options %}
+        <details class="social-editor add-item">
+          <summary>添加电影</summary>
+          {% set path = '/collections/' ~ collection.collection_id ~ '/items' %}
+          <form action="{{ path }}" method="post" class="social-form">
+            {{ csrf_input(proof, path) }}
+            <label class="social-input">选择电影
+              <select name="movie" required>
+                {% for movie in options %}<option value="{{ movie.work_id }}">{{ movie.title }} ({{ movie.release_value[:4] }})</option>{% endfor %}
+              </select>
+            </label>
+            {{ reason() }}
+            <button type="submit" class="social-btn">确认添加</button>
+          </form>
+        </details>
+        {% else %}<p class="quiet">当前电影已全部加入。</p>{% endif %}
+        {{ collection_editor(proof, current=collection) }}
+        <details class="social-editor remove-list">
+          <summary>删除豆列</summary>
+          {% set path = '/collections/' ~ collection.collection_id ~ '/delete' %}
+          <form action="{{ path }}" method="post" class="social-form">
+            {{ csrf_input(proof, path) }}
+            <p>将删除这个豆列及其中的全部推荐语。电影、评分和短评会保留。</p>
+            <button type="submit" name="confirm" value="yes" class="social-btn destructive">确认删除豆列</button>
+          </form>
+        </details>
+      </div>
+      {% endif %}
+      <ol class="collection-movies">
+        {% for entry in entries %}
+        <li class="list-movie" data-work="{{ entry.work_id }}">
+          <a class="movie-poster" href="/movies/{{ entry.work_id }}?from=collections-{{ collection.collection_id }}" aria-label="{{ entry.title }}">{{ cover(entry) }}</a>
+          <div class="movie-note">
+            <h2><a href="/movies/{{ entry.work_id }}?from=collections-{{ collection.collection_id }}">{{ entry.title }}</a> <span>{{ entry.release_value[:4] }}</span></h2>
+            <div class="list-meta">{{ directors(entry) }} · {{ entry.tags|join(' / ') }}</div>
+            {% if entry.reason %}<p class="recommendation">{{ entry.reason }}</p>{% endif %}
+            {% if owner %}
+            {% set base = '/collections/' ~ collection.collection_id ~ '/items/' ~ entry.work_id %}
+            <div class="item-tools">
+              <details class="social-editor reason-editor">
+                <summary>{{ '编辑推荐语' if entry.reason else '添加推荐语' }}</summary>
+                <form method="post" action="{{ base }}/edit" class="social-form">
+                  {{ csrf_input(proof, base ~ '/edit') }}
+                  {{ reason(entry.reason) }}
+                  <button type="submit" class="social-btn">保存推荐语</button>
+                </form>
+              </details>
+              <form method="post" action="{{ base }}/remove">
+                {{ csrf_input(proof, base ~ '/remove') }}
+                <button type="submit" class="text-action">移出豆列</button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+        </li>
+        {% else %}
+          <li class="social-empty"><h2>这个豆列还没有电影</h2><a href="/movies" class="browse-link">去电影库看看 →</a></li>
+        {% endfor %}
+      </ol>
+    </article>
+  {% elif section in ('following','followers','people') %}
+    <header class="social-heading">
+      <h1>{{ titles[section] }}</h1>
+      {% if section != 'people' %}<a href="/people">发现影友 →</a>{% endif %}
+    </header>
+    <div class="people-grid">
+      {% for user in people %}
+      <article class="member" data-member="{{ user.user_id }}">
+        <a class="person-name" href="/people/{{ user.user_id }}">
+          <span class="social-avatar" aria-hidden="true">{{ user.nickname[0] }}</span>
+          <div><h2>{{ user.nickname }}</h2>
+            {% if person and user.user_id == person.user_id %}<p>我的主页</p>
+            {% elif user.user_id in following and user.user_id in followers %}<p>互相关注</p>
+            {% elif user.user_id in followers %}<p>关注了我</p>
+            {% elif user.followed_at %}<p>{{ user.followed_at|localdate }}</p>
+            {% else %}<p>查看主页</p>{% endif %}
+          </div>
+        </a>
+        {{ follow(user.user_id, person, following, followers, section, proof) }}
+      </article>
+      {% else %}
+        <div class="social-empty"><h2>{{ '还没有关注影友' if section == 'following' else '还没有粉丝' if section == 'followers' else '暂无影友' }}</h2>
+          <a href="/people" class="browse-link">去认识影友 →</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif section == 'user' %}
+    <header class="member-head">
+      <span class="social-avatar" aria-hidden="true">{{ member.nickname[0] }}</span>
+      <div><h1>{{ member.nickname }}</h1><p>{{ lists|length }} 个豆列 · {{ reviews|length }} 条公开短评</p></div>
+      {% if person and member.user_id == person.user_id %}
+        <a class="social-btn subtle" href="/me">个人中心</a>
+      {% else %}{{ follow(member.user_id, person, following, followers, section, proof) }}{% endif %}
+    </header>
+    <h2 class="group-title">公开豆列</h2>
+    <div class="list-gallery">
+      {% for item in lists %}{{ list_card(item) }}
+      {% else %}<p class="quiet">还没有创建豆列。</p>{% endfor %}
+    </div>
+    <h2 class="group-title">本站短评</h2>
+    {% for review in reviews %}
+      <article class="event">
+        <a href="/movies/{{ review.work_id }}?from=people-{{ member.user_id }}" aria-label="查看电影">{{ cover(review) }}</a>
+        <div>
+          <h3><a href="/movies/{{ review.work_id }}?from=people-{{ member.user_id }}">{{ review.title }}</a></h3>
+          <time datetime="{{ review.created_at.isoformat() }}">{{ review.created_at|localtime }}</time>
+          <p>{{ review.body }}</p>
+          {{ heart(review, person, 'user', proof) }}
+        </div>
+      </article>
+    {% else %}<p class="quiet">还没有发表短评。</p>{% endfor %}
+  {% elif section == 'feed' %}
+    <header class="social-heading"><h1>好友动态</h1><a href="/people">发现影友 →</a></header>
+    {% if events %}<p class="quiet">关注的影友最近发表的评分与短评</p>{% endif %}
+    {% for event in events %}
+      <article class="event" data-event="{{ event.kind }}-{{ event.event_id }}">
+        <a href="/movies/{{ event.work_id }}?from=feed" aria-label="查看电影">{{ cover(event) }}</a>
+        <div>
+          <h2>{{ member_link(event.user_id, event.nickname) }}
+            <span>{{ '评价了' if event.kind == 'rating' else '写了短评' }}</span>
+            <a href="/movies/{{ event.work_id }}?from=feed">《{{ event.title }}》</a>
+          </h2>
+          <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|localtime }}</time>
+          {% if event.kind == 'rating' %}
+            <div class="event-stars">{{ starbar(event.stars,5) }} <b>{{ event.stars|int }} 星</b></div>
+          {% else %}
+            <p>{{ event.body }}</p>
+            {{ heart(event, person, 'feed', proof) }}
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <div class="social-empty">
+        <svg aria-hidden="true" viewBox="0 0 118 94" width="118" height="94">
+          <circle cx="59" cy="46" r="43" stroke="none" fill="#e5f1e5"/>
+          <g stroke="#28644d" stroke-width="2.3"><path fill="#fffdf3" d="M14 28h54v34H36L25 73V62H14Z"/>
+            <path d="M26 39h30M26 49h18"/><path fill="#ffdd97" d="M55 17h48v33H93v10L82 50H55Z"/>
+            <path fill="#27734e" d="m79 24 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>
+          </g>
+        </svg>
+        <h2>{{ '影友还没有发表评分或短评' if following else '还没有关注影友' }}</h2>
+        <p>{{ '可以先去看看他们的公开豆列。' if following else '关注影友后，这里会显示他们最近的评分和短评。' }}</p>
+        <a href="{{ '/following' if following else '/people' }}" class="browse-link">{{ '查看关注列表' if following else '去认识影友' }} →</a>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

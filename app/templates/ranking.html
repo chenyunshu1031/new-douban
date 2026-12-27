@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_film.html" import cover, directors, starbar %}
+{% block title %}本站高分榜{% endblock %}
+{% block content %}
+<section class="ranking" data-enter>
+  <header>
+    <h1>本站高分榜</h1>
+    <p>只计本站评分，满分 5 星。按均分从高到低排列，同分时评分人数多的电影排在前面。</p>
+  </header>
+  {% if films %}
+    <ol class="rank-list">
+      {% for film in films %}
+      <li data-work="{{ film.work_id }}">
+        <a href="/movies/{{ film.work_id }}?from=ranking">
+          <span class="position">{{ '%02d'|format(loop.index) }}</span>
+          {{ cover(film) }}
+          <div class="rank-info">
+            <h2>{{ film.title }} <span>{{ film.release_value[:4] }}</span></h2>
+            <p>{{ directors(film) }}</p>
+            <p>{{ film.tags|join(' / ') }}</p>
+          </div>
+          <div class="rank-score">
+            <div><strong>{{ film.mean_score|score }}</strong> / 5</div>
+            {{ starbar(film.mean_score, 5) }}
+            <span>{{ film.votes|number }} 人评分</span>
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="empty rank-empty">
+      <svg width="104" height="90" viewBox="0 0 104 90" aria-hidden="true">
+        <circle cx="52" cy="45" r="41" fill="#e5f0e5" stroke="none"/>
+        <g stroke="#366751" stroke-width="2">
+          <path d="M42 75V42H62V75M16 75V53H36V75M68 75V61H88V75" fill="#fffef6"/>
+          <path d="M10 75h84"/>
+          <path d="M52 8l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1Z" fill="#ffd17e"/>
+        </g>
+      </svg>
+      <h2>还没有电影上榜</h2>
+      <p>第一条本站评分就能让电影上榜。</p>
+      <a class="browse-link" href="/movies">去电影库看看 <span aria-hidden="true">→</span></a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

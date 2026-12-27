@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_activity.html" import actions %}
+{% from "_film.html" import cover %}
+{% if social %}{% from "_community.html" import collection_editor, list_card, heart %}{% endif %}
+{% block title %}个人中心{% endblock %}
+{% block signed_nav %}
+<form action="/logout" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="plain" type="submit" name="scope" value="current">
+    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M8 3H3v14h5m-1-7h11m-4-4 4 4-4 4"/>
+    </svg>退出登录
+  </button>
+</form>
+{% endblock %}
+{% block content %}
+<section class="profile" data-enter>
+  <div class="identity">
+    <div class="avatar" aria-hidden="true">{{ person.nickname[0] }}</div>
+    <div class="who">
+      <div class="kicker">个人中心</div>
+      <h1>{{ person.nickname }}</h1>
+      <p>注册于 <time datetime="{{ person.registered_at.isoformat() }}">{{ person.registered_at|localdate }}</time></p>
+    </div>
+  </div>
+  {% if social and person.user_id %}
+  <nav class="profile-social" aria-label="社区入口">
+    <a href="/people/{{ person.user_id }}">我的主页</a>
+    <a href="/following">关注 <span>{{ person.following }}</span></a>
+    <a href="/followers">粉丝 <span>{{ person.followers }}</span></a>
+    <a href="/feed">好友动态</a>
+  </nav>
+  {% endif %}
+  <h2>我的记录</h2>
+  <nav class="tabs" aria-label="个人记录分类">
+    {% for key, label in tabs.items() %}
+      <a href="/me?tab={{ key }}" {% if key == active %}aria-current="page"{% endif %}>{{ label }}<span>{{ counts[key] }}</span></a>
+    {% endfor %}
+  </nav>
+  {% if active == 'status' and marked %}
+  <nav class="my-statuses" aria-label="按观影状态筛选">
+    <a href="/me?tab=status" {% if not state %}aria-current="page"{% endif %}>全部</a>
+    {% for code, title in statuses.items() %}
+      <a href="/me?tab=status&state={{ code }}" {% if state == code %}aria-current="page"{% endif %}>{{ title }} <span>{{ marked[code] }}</span></a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  {% if notice %}<p class="saved" role="status">{{ notice }}</p>{% endif %}
+  {% if social and active == 'lists' %}
+    <div class="profile-lists">
+      {{ collection_editor(proof) }}
+      <a href="/collections">浏览豆列广场 →</a>
+    </div>
+    <div class="list-gallery">
+      {% for item in entries %}{{ list_card(item) }}
+      {% else %}<div class="social-empty"><p>还没有创建豆列。</p><a href="/movies" class="browse-link">从电影详情加入豆列 →</a></div>{% endfor %}
+    </div>
+  {% else %}
+  <div class="records">
+    {% for entry in entries %}
+    <article>
+      {% if active == 'lists' %}
+      <h3>{{ entry.name }}</h3>
+      <p>{{ entry.description }}</p>
+      <div class="metadata">{{ entry.size }} 部作品 · 创建于 {{ entry.created_at|localdate }}</div>
+      {% else %}
+      <div class="record-inner">
+      {% if entry.release_value %}<a class="record-cover" href="/movies/{{ entry.work_id }}?from=me-{{ active }}{{ '-' ~ state if state else '' }}" aria-label="查看{{ entry.title }}">{{ cover(entry) }}</a>{% endif %}
+      <div class="record-text">
+      <div class="record-title">
+        <h3>{% if entry.work_id %}<a href="/movies/{{ entry.work_id }}?from=me-{{ active }}{{ '-' ~ state if state else '' }}">{{ entry.title }}</a>
+          {% else %}{{ entry.title }}{% endif %}</h3>
+        {% if entry.status %}<span class="tag">{{ statuses[entry.status] }}</span>{% endif %}
+        {% if entry.stars is not none %}<span class="stars" aria-label="{{ entry.stars|int }} 星">
+          <span aria-hidden="true">{{ '★' * entry.stars|int }}<span>{{ '★' * (5 - entry.stars|int) }}</span></span>
+          {{ entry.stars|int }} 星</span>{% endif %}
+      </div>
+      {% if entry.body %}<p>{{ entry.body }}</p>
+        {% if social %}{{ heart(entry, person, 'me', proof) }}{% endif %}
+      {% endif %}
+      {% if entry.work_id and movie_proof %}
+      <details class="manage">
+        <summary>管理记录</summary>
+        {% set url = '/movies/' ~ entry.work_id ~ '/activity?tab=' ~ active ~ ('&state=' ~ state if state else '') %}
+        {{ actions(entry.work_id, entry, url, movie_proof(entry.work_id)) }}
+      </details>
+      {% endif %}
+      </div>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="empty">
+      <svg width="94" height="68" viewBox="0 0 94 68" aria-hidden="true">
+        <path fill="#e6eee5" stroke="none" d="M5 60a42 12 0 1 1 84 0Z"/>
+        <path fill="#f5cc77" stroke="#436957" stroke-width="2" d="M25 19 64 6l12 38-39 13Z"/>
+        <path fill="#fffdf5" stroke="#436957" stroke-width="2" d="M15 26h62v9a6 6 0 0 0 0 12v9H15v-9a6 6 0 0 0 0-12Z"/>
+        <path stroke="#436957" stroke-width="2" d="M60 28v4m0 7v4m0 7v4M37 36h12m-16 9h16"/>
+      </svg>
+      <h3>{{ '还没有标记为“' ~ statuses[state] ~ '”的电影' if state else {'all':'还没有观影记录','status':'还没有标记作品','stars':'还没有评过分','body':'还没有写过短评','lists':'还没有创建豆列'}[active] }}</h3>
+      <a href="/movies" class="browse-link">去电影库看看 <span aria-hidden="true">→</span></a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <details class="devices">
+    <summary>管理登录设备</summary>
+    <p>在其他设备上也登录了新豆瓣？可以一次退出所有设备，包括当前设备。</p>
+    <form action="/logout" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="plain danger" type="submit" name="scope" value="all">退出所有设备</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

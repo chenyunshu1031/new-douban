@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ "注册" if register else "登录" }}{% endblock %}
+{% macro password_input(name, title, placeholder, purpose) -%}
+  <div class="field">
+    <label for="{{ name }}">{{ title }}</label>
+    <div class="with-eye">
+      <input id="{{ name }}" name="{{ name }}" type="password" autocomplete="{{ purpose }}"
+             required maxlength="128" {% if register %}minlength="8"{% endif %} placeholder="{{ placeholder }}">
+      <button hidden class="eye" type="button" aria-label="显示{{ title }}" aria-controls="{{ name }}"
+              aria-pressed="false" data-title="{{ title }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M2 12C7 3.5 17 3.5 22 12C17 20.5 7 20.5 2 12Z"/>
+          <circle cx="12" cy="12" r="3.1"/><path class="slash" d="M4 4l16 16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+{%- endmacro %}
+{% block content %}
+<section class="account" data-enter>
+  <aside class="poster" aria-hidden="true">
+    <div class="poster-text">想看的电影，<br>看过的故事。</div>
+    <img src="/static/cinema.svg" alt="" width="480" height="460">
+  </aside>
+  <div class="form-panel">
+    <div class="form-inner">
+      <h1>{{ "创建账号" if register else "欢迎回来" }}</h1>
+      <p class="intro">{% if suffix and 'movie=' in suffix %}{{ "注册" if register else "登录" }}后回到这部电影，继续标记或写短评。{% elif suffix and 'next=/movies' in suffix %}{{ "注册" if register else "登录" }}后保留当前搜索和筛选条件。{% else %}{{ "取个昵称，创建你的新豆瓣账号。" if register else "登录新豆瓣，查看你的个人记录。" }}{% endif %}</p>
+      {% if error %}<p class="note error" role="alert">{{ error }}</p>
+      {% elif notice %}<p class="note" role="status">{{ notice }}</p>{% endif %}
+      {% set destination = suffix if suffix is defined else '?movie=' ~ movie if movie else '' %}
+      <form method="post" action="{{ '/register' if register else '/login' }}{{ destination }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" name="username" value="{{ username|default('') }}"
+                 placeholder="{{ '用于登录，最多 64 字，不含空格' if register else '请输入用户名' }}"
+                 autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="128" required>
+        </div>
+        {% if register %}
+        <div class="field">
+          <label for="nickname">昵称</label>
+          <input id="nickname" name="nickname" value="{{ nickname|default('') }}" placeholder="你想让大家怎么称呼你"
+                 autocomplete="nickname" required maxlength="80">
+        </div>
+        {% endif %}
+        {{ password_input("password", "密码", "8 至 128 个字符" if register else "请输入密码",
+                          "new-password" if register else "current-password") }}
+        {% if register %}{{ password_input("confirm", "确认密码", "请再次输入密码", "new-password") }}{% endif %}
+        <button class="primary" type="submit">{{ "注册并登录" if register else "登录" }}</button>
+      </form>
+      <p class="switch">{{ "已有账号？" if register else "还没有账号？" }}
+        <a href="{{ '/login' if register else '/register' }}{{ destination }}">{{ "去登录" if register else "创建账号" }}</a>
+      </p>
+      {% if not register %}
+      <p class="lifetime"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+        <rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6.5 8V5.5a3.5 3.5 0 1 1 7 0V8M10 12v2"/></svg>
+        登录有效期为 8 小时，公共设备上用后请退出。
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

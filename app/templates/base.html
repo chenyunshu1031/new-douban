@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="在新豆瓣浏览电影，按片名和标签找片，查看剧情简介、评分与短评。">
+  <title>{% block title %}电影首页{% endblock %} · 新豆瓣</title>
+  <link rel="icon" type="image/svg+xml" href="/static/seed.svg">
+  <link rel="stylesheet" href="/static/site.css?v=5.2">
+  <link rel="stylesheet" href="/static/movies.css?v=5.2">
+  <link rel="stylesheet" href="/static/activity.css?v=8.0">
+  <script src="/static/site.js?v=8.0" defer></script>
+  {% if social %}
+  <link rel="stylesheet" href="/static/community.css?v=8.0">
+  <script src="/static/community.js?v=8.0" defer></script>
+  {% endif %}
+</head>
+<body>
+  <header class="masthead">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="新豆瓣首页"><img src="/static/seed.svg" width="36" height="36" alt="">新豆瓣</a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="/" {% if home %}aria-current="page"{% endif %}>首页</a>
+        <a href="/movies" {% if (request.url.path.startswith('/movies') or (filters and not home)) and not (filters and filters.ranked) %}aria-current="page"{% endif %}>电影库</a>
+        {% if review_limit %}<a href="/ranking" {% if ranked or (filters and filters.ranked) %}aria-current="page"{% endif %}>高分榜</a>{% endif %}
+        {% if social %}<a href="/community" {% if section %}aria-current="page"{% endif %}>社区</a>{% endif %}
+      </nav>
+      <form role="search" action="/movies" method="get" class="searchbox">
+        <label for="search">片名</label>
+        <input type="search" name="q" id="search" placeholder="输入电影名称" maxlength="100"
+               autocomplete="off" value="{{ filters.q if filters else '' }}">
+        {% if filters %}
+          {% for tag in filters.tags %}<input type="hidden" name="tag" value="{{ tag }}">{% endfor %}
+          {% if filters.view == 'list' %}<input type="hidden" name="view" value="list">{% endif %}
+        {% endif %}
+        <button type="submit" aria-label="搜索电影">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5"/></svg>
+        </button>
+      </form>
+      <div class="user-nav">
+        {% if person %}
+        <a class="me-link" href="/me" aria-label="个人中心，{{ person.nickname }}">
+          <span class="mini-avatar" aria-hidden="true">{{ person.nickname[0] }}</span>
+          <span>{{ person.nickname }}</span>
+        </a>
+        {% block signed_nav %}{% endblock %}
+        {% else %}
+        <a class="sign-in" href="/login{{ auth_suffix|default(suffix|default('')) }}">登录</a>
+        <a class="join" href="/register{{ auth_suffix|default(suffix|default('')) }}">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="wrap foot">
+    <span>新豆瓣</span>
+    <span>电影资料、外部评分与短评摘录来自豆瓣<span class="art-note">主题插画由 AI 生成</span></span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,280 @@
+{
+  "batch_key": "pj2_synthetic_movie:v1",
+  "counts": {
+    "duplicates": 1,
+    "input": 12,
+    "rejected": 6,
+    "valid": 5
+  },
+  "issues": [
+    {
+      "code": "directors",
+      "row": 7
+    },
+    {
+      "code": "rating_bounds",
+      "row": 8
+    },
+    {
+      "code": "release",
+      "row": 9
+    },
+    {
+      "code": "reviews",
+      "row": 10
+    },
+    {
+      "code": "conflicting_id",
+      "row": 11
+    },
+    {
+      "code": "conflicting_id",
+      "row": 12
+    }
+  ],
+  "policy_ref": "PJ2:S3:synthetic-only:v1",
+  "raw_sha256": "75ace31aa403b4037b4aad5c42d648b79105bf42b4321b79a370003b89011e2c",
+  "records": [
+    {
+      "item": {
+        "creators": [
+          {
+            "credits": [
+              {
+                "position": 1,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演甲"
+          },
+          {
+            "credits": [
+              {
+                "position": 2,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演乙"
+          }
+        ],
+        "details": {
+          "runtime_min": 102
+        },
+        "external_id": "101",
+        "locator": "synthetic://pj2/movie/101",
+        "namespace": "movie",
+        "rating": {
+          "scale_max": "10",
+          "scale_min": "2",
+          "score": "8.6",
+          "voter_count": 1234
+        },
+        "release_value": "2021-03-14",
+        "reviews": [
+          {
+            "body": "【合成】倒计时和钟摆声配合得很巧。",
+            "comment_key": "1011"
+          },
+          {
+            "body": "【合成】喜欢结尾那盏没有熄灭的灯。",
+            "comment_key": "1012"
+          }
+        ],
+        "synopsis": "【合成】关停前的最后一晚， 值班员收到了一份从明天寄来的观测单。",
+        "tags": [
+          "科幻",
+          "剧情"
+        ],
+        "title": "【合成】夜班天文台",
+        "work_type": "movie"
+      },
+      "observed_at": "2026-12-26T00:00:00+00:00",
+      "page_sha256": "b2274dad981c1698c19cfc4eedc10ee98c98cebcdd8c3d8e8d38368a55a95cbf"
+    },
+    {
+      "item": {
+        "creators": [
+          {
+            "credits": [
+              {
+                "position": 1,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演丙"
+          }
+        ],
+        "details": {
+          "runtime_min": 88
+        },
+        "external_id": "102",
+        "locator": "synthetic://pj2/movie/102",
+        "namespace": "movie",
+        "rating": {
+          "scale_max": "10",
+          "scale_min": "2",
+          "score": "7.9",
+          "voter_count": 82
+        },
+        "release_value": "2018",
+        "reviews": [
+          {
+            "body": "【合成】汽笛声让几次时空转换显得很自然。",
+            "comment_key": "1021"
+          }
+        ],
+        "synopsis": "【合成】摆渡人准备退休，女儿沿河寻找一封迟到了三十年的信。",
+        "tags": [
+          "剧情",
+          "家庭"
+        ],
+        "title": "【合成】渡口来信",
+        "work_type": "movie"
+      },
+      "observed_at": "2026-12-26T00:00:00+00:00",
+      "page_sha256": "4aab2b5ebbe67a55325858453b26939fe414db3780455304d947444620971e3e"
+    },
+    {
+      "item": {
+        "creators": [
+          {
+            "credits": [
+              {
+                "position": 1,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演丁"
+          }
+        ],
+        "details": {
+          "runtime_min": 56
+        },
+        "external_id": "103",
+        "locator": "synthetic://pj2/movie/103",
+        "namespace": "movie",
+        "rating": {
+          "scale_max": "10",
+          "scale_min": "2",
+          "score": "9.1",
+          "voter_count": null
+        },
+        "release_value": "2024-09",
+        "reviews": [
+          {
+            "body": "【合成】最后一组俯拍镜头值得回看。",
+            "comment_key": "1031"
+          },
+          {
+            "body": "【合成】留白比解说更动人。",
+            "comment_key": "1032"
+          }
+        ],
+        "synopsis": "【合成】一座新桥开通前，镜头跟随候鸟记录河岸四季。",
+        "tags": [
+          "纪录片",
+          "自然"
+        ],
+        "title": "【合成】渡口来信",
+        "work_type": "movie"
+      },
+      "observed_at": "2026-12-26T00:00:00+00:00",
+      "page_sha256": "19e6df030f47533cbd7453446157bdfebc21a95641b09d7f353d9b8fc3eb6d92"
+    },
+    {
+      "item": {
+        "creators": [
+          {
+            "credits": [
+              {
+                "position": 1,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演戊"
+          }
+        ],
+        "details": {
+          "runtime_min": 96
+        },
+        "external_id": "104",
+        "locator": "synthetic://pj2/movie/104",
+        "namespace": "movie",
+        "rating": {
+          "scale_max": "10",
+          "scale_min": "2",
+          "score": "8",
+          "voter_count": 536
+        },
+        "release_value": "2020-02-29",
+        "reviews": [
+          {
+            "body": "【合成】雨点变成音符的片段真有趣。",
+            "comment_key": "1041"
+          }
+        ],
+        "synopsis": "【合成】修伞师学徒带着一把只在晴天打开的伞去海边找雨。",
+        "tags": [
+          "动画",
+          "奇幻",
+          "家庭"
+        ],
+        "title": "【合成】百分之百的雨伞",
+        "work_type": "movie"
+      },
+      "observed_at": "2026-12-26T00:00:00+00:00",
+      "page_sha256": "6887e96ac6a75ea097b7c9ba66e9412956d1cb01b053cf312a2c181478323bd1"
+    },
+    {
+      "item": {
+        "creators": [
+          {
+            "credits": [
+              {
+                "position": 1,
+                "role": "导演"
+              }
+            ],
+            "kind": "person",
+            "name": "模拟导演己"
+          }
+        ],
+        "details": {
+          "runtime_min": 110
+        },
+        "external_id": "105",
+        "locator": "synthetic://pj2/movie/105",
+        "namespace": "movie",
+        "rating": {
+          "scale_max": "10",
+          "scale_min": "2",
+          "score": "7.4",
+          "voter_count": 317
+        },
+        "release_value": "2025",
+        "reviews": [
+          {
+            "body": "【合成】第二次看才发现站台编号里的线索。",
+            "comment_key": "1051"
+          }
+        ],
+        "synopsis": "【合成】错过末班车的旅客发现站内地图上多出了一个房间。",
+        "tags": [
+          "悬疑",
+          "剧情"
+        ],
+        "title": "【合成】第七个候车室",
+        "work_type": "movie"
+      },
+      "observed_at": "2026-12-26T00:00:00+00:00",
+      "page_sha256": "eb7de0f3fdff7fe04b3da748cf657dac9d13fb382dc430e898df8084c9b18497"
+    }
+  ],
+  "source": "pj2_synthetic_movie",
+  "synthetic": true
+}

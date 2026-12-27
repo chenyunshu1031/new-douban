@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "新豆瓣 · 本地电影采集实验",
+  "version": "1.0.0",
+  "description": "只在本机 S3 合成电影测试页提供一次点击采集。无账号、Cookie、历史记录和标签页权限。",
+  "content_scripts": [{
+    "matches": ["http://localhost/pj2-s3/"],
+    "include_globs": ["http://localhost:8013/pj2-s3/"],
+    "js": ["collector.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }]
+}

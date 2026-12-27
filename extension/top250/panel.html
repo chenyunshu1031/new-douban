@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>新豆瓣 · 电影采集</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="panel.js"></script>
+</head>
+<body data-state="loading">
+  <main>
+    <header>
+      <img src="seed32.png" width="32" height="32" alt="">
+      <h1>新豆瓣 <span>电影采集</span></h1>
+      <button type="button" id="refresh">刷新</button>
+    </header>
+    <section id="connection">
+      <h2 id="status" role="status">正在连接本机…</h2>
+      <p id="help"></p>
+      <code id="command" hidden>.\.venv\Scripts\python.exe -E -s -B -X utf8 -m scripts.top250_bridge</code>
+    </section>
+    <nav id="sections" aria-label="提取方式" hidden>
+      <button type="button" data-pane="batch" aria-pressed="true">已选详情</button>
+      <button type="button" data-pane="listing" aria-pressed="false">当前榜单</button>
+      <button type="button" data-pane="preview" aria-pressed="false">本地预览</button>
+    </nav>
+    <section id="batch" hidden>
+      <div class="row">
+        <h2>简介与示例短评</h2>
+        <span id="coverage" class="label"></span>
+      </div>
+      <progress id="progress" max="10" value="0" aria-label="已有简介和示例短评的电影数"></progress>
+      <p id="pending"></p>
+      <div id="selection">
+        <p>按住 Ctrl 点选同一窗口中已打开的详情标签页。仅解析选中的本批电影，不打开或刷新页面。</p>
+        <p id="grant">首次批量使用时，Edge 会询问电影站的读取权限。</p>
+      </div>
+      <button type="button" id="merge">批量解析已选详情</button>
+      <button type="button" id="inspect" title="只检查选中且待补齐的页面，不保存数据">仅检查拦截原因</button>
+      <p id="batch-result" role="status"></p>
+    </section>
+    <section id="listing" hidden>
+      <div class="row">
+        <h2>Top250 前十名</h2>
+        <span class="label">当前页面</span>
+      </div>
+      <p id="list-result" role="status">另存当前榜单前十名的 JSON。已有详情合并任务将继续使用原榜单。</p>
+      <button type="button" id="collect">提取当前榜单</button>
+    </section>
+    <section id="preview" hidden>
+      <div class="row">
+        <h2>本地 HTML 预览</h2>
+        <span class="label">人工辅助</span>
+      </div>
+      <p id="hint">仅预览已保存的详情页，独立于榜单数据。</p>
+      <input id="file" type="file" accept=".html,.htm" aria-label="选择本地 HTML" hidden>
+      <button type="button" id="choose" aria-describedby="hint">选择本地 HTML</button>
+      <p id="feedback" role="status"></p>
+      <article id="result" hidden>
+        <h3 id="title"></h3>
+        <p id="director"></p>
+        <dl>
+          <div><dt>外部评分</dt><dd id="score"></dd></div>
+          <div><dt>评分人数</dt><dd id="votes"></dd></div>
+          <div><dt>示例短评</dt><dd id="reviews"></dd></div>
+        </dl>
+        <p id="release"></p>
+        <p id="tags"></p>
+      </article>
+    </section>
+    <footer>新豆瓣 S3 · 1.2.1 <span>本机 127.0.0.1:8015</span></footer>
+  </main>
+</body>
+</html>

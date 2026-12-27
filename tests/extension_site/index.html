@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>电影采集实验 · 新豆瓣</title>
+  <link rel="icon" href="data:,">
+  <style>{% include "index.css" %}</style>
+</head>
+<body data-lab="pj2-s3-synthetic" data-state="waiting">
+  <header><div class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#14654f"/>
+        <path d="M7 15q12-1 12 15Q6 28 7 15" fill="#fff7d8"/>
+        <path d="M32 8q-15 2-11 21Q35 23 32 8" fill="#b8dd91"/>
+      </svg>新豆瓣 <span>采集实验</span>
+    </div>
+    <span class="mode">{{ '测试库 · 自动回滚' if db else '本地文件模式' }}</span>
+  </div></header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>电影采集实验</h1>
+        <p>以下电影均为合成样例，仅用于验证采集程序。</p>
+      </div>
+      <div class="actions">
+        <button id="stop" hidden>停止</button>
+        <button id="start" disabled>等待扩展加载</button>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <div class="title"><h2>电影列表</h2><span id="count">0 / {{ movies|length }}</span></div>
+        <progress id="progress" value="0" max="{{ movies|length }}" aria-label="已采集电影"></progress>
+        <ol id="movies">
+          {% for m in movies %}
+          <li>
+            <span class="num">{{ '%02d'|format(loop.index) }}</span>
+            <a href="subject/{{ m.id }}/">{{ m.title|trim }}</a>
+            <time>{{ m.release[:4] }}</time>
+            <span class="flag" aria-label="等待"></span>
+          </li>
+          {% endfor %}
+          <li hidden aria-hidden="true">
+            <a href="subject/101/?ref=duplicate#again">重复链接</a>
+            <a href="http://localhost:8014/pj2-s3/subject/999/">其他来源</a>
+            <a href="people/fictional/">非电影</a>
+          </li>
+        </ol>
+      </section>
+      <section class="panel detail">
+        <div class="title"><h2>详情预览</h2><span id="current">尚未开始</span></div>
+        <div id="empty">
+          <svg viewBox="0 0 216 142" width="200" role="img" aria-label="电影胶片和场记板">
+            <ellipse cx="104" cy="129" rx="94" ry="8" fill="#d7e5db"/>
+            <g stroke="#195a46" stroke-width="3">
+              <circle cx="79" cy="72" r="53" fill="#95bf9b"/>
+              <circle cx="79" cy="72" r="47" fill="#dcf0c9"/>
+              <path fill="none" d="M79 125h97q21 0 24-18"/>
+              <g fill="#215a48" stroke="none"><circle cx="79" cy="72" r="6"/>
+                <circle cx="79" cy="43" r="12"/><circle cx="51" cy="63" r="12"/>
+                <circle cx="61" cy="96" r="12"/><circle cx="97" cy="96" r="12"/><circle cx="107" cy="63" r="12"/>
+              </g>
+              <g transform="translate(98 67) rotate(-6)">
+                <rect width="85" height="59" rx="6" fill="#eec073"/>
+                <path d="M0 15h85M13 32h54M13 45h30M0 0l81-21 3 12L0 12z" stroke-linejoin="round" fill="#fff8d8"/>
+                <path d="M17-4l7 10m13-15 7 10m13-15 7 10" stroke-width="8"/>
+              </g>
+            </g>
+            <path fill="#d09848" d="M150 12l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm37 16 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+          </svg>
+          <h3>准备打开第一部电影</h3>
+          <p>点击开始后，扩展会按顺序打开详情页。</p>
+        </div>
+        <iframe id="preview" title="当前电影详情" sandbox="allow-same-origin" hidden></iframe>
+        <div class="summary" role="status" aria-live="polite">
+          <strong id="phase">正在检查扩展</strong>
+          <p id="message">若按钮未启用，请在独立测试浏览器中加载本地扩展并刷新。</p>
+          <a id="export" download="movies.extension.synthetic.raw.json" hidden>另存 JSON ↓</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

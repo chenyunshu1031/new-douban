@@ -1,0 +1,77 @@
+{% macro fields(proof, op) -%}
+  <input type="hidden" name="csrf" value="{{ proof }}">
+  <input type="hidden" name="op" value="{{ op }}">
+{%- endmacro %}
+
+{% macro remove(url, proof, op, label) %}
+  <form action="{{ url }}" method="post" class="remove-{{ op }}">
+    {{ fields(proof, op) }}
+    <button type="submit" name="value" value="" class="text-action">{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{% macro actions(key, mine, url, proof) %}
+<div class="activity" id="record-{{ key }}">
+  <div class="action-row">
+    <span class="action-label">观影状态</span>
+    <form action="{{ url }}" method="post" class="status-choices" aria-label="观影状态">
+      {{ fields(proof, 'status') }}
+      {% for code, title in statuses.items() %}
+        <button type="submit" name="value" value="{{ code }}" aria-pressed="{{ 'true' if mine.status == code else 'false' }}">{{ title }}</button>
+      {% endfor %}
+    </form>
+    {% if mine.status %}{{ remove(url, proof, 'clear', '取消标记') }}{% endif %}
+  </div>
+  <div class="action-row">
+    <span class="action-label">我的评分</span>
+    <form action="{{ url }}" method="post" class="star-choices" aria-label="我的评分">
+      {{ fields(proof, 'rerate' if mine.stars else 'rate') }}
+      {% for i in range(1, 6) %}
+      <button type="submit" name="value" value="{{ i }}" aria-label="{{ i }} 星"
+              aria-pressed="{{ 'true' if mine.stars == i else 'false' }}"
+              class="{{ 'lit' if mine.stars and mine.stars >= i else '' }}" title="{{ i }} 星">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="25" height="25">
+          <path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L10 15.3l-5.6 2.9L5.5 12 1 7.6l6.2-.9Z"/>
+        </svg>
+      </button>
+      {% endfor %}
+    </form>
+    {% if mine.stars %}{{ remove(url, proof, 'unrate', '删除评分') }}{% endif %}
+  </div>
+  <details class="review-editor">
+    <summary>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M15 5l4 4M4 20l4-1L21 6l-4-4L4 15Z"/></svg>
+      {{ '修改短评' if mine.body else '写短评' }}
+    </summary>
+    <form method="post" action="{{ url }}" class="editor-form">
+      {{ fields(proof, 'edit' if mine.body else 'review') }}
+      <label for="body-{{ key }}">我的短评</label>
+      <textarea id="body-{{ key }}" name="value" rows="4" placeholder="聊聊这部电影给你的感受…" required
+                aria-describedby="limit-{{ key }}" data-limit="{{ review_limit }}">{{ mine.body or '' }}</textarea>
+      <div class="editor-foot">
+        <span id="limit-{{ key }}"><span class="length">{{ (mine.body or '')|length }}</span> / {{ review_limit }}</span>
+        <button type="submit" class="save-review">{{ '保存修改' if mine.body else '发表短评' }}</button>
+      </div>
+    </form>
+    {% if mine.body %}
+      <details class="delete-review">
+        <summary>删除短评</summary>
+        <div><span>确认删除这条短评？</span>{{ remove(url, proof, 'erase', '确认删除') }}</div>
+      </details>
+    {% endif %}
+  </details>
+</div>
+{% endmacro %}
+
+{% macro histogram(film) %}
+<div class="distribution" role="group" aria-label="本站评分分布">
+  {% for i in range(5, 0, -1) %}
+    {% set n = film['s' ~ i] %}
+    <div class="bin" data-star="{{ i }}">
+      <span>{{ i }} 星</span>
+      <progress value="{{ n }}" max="{{ film.votes or 1 }}" aria-label="{{ i }} 星 {{ n }} 人"></progress>
+      <span>{{ n|number }} 人</span>
+    </div>
+  {% endfor %}
+</div>
+{% endmacro %}

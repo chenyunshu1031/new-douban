@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "新豆瓣 · Top250 采集",
+  "description": "从当前榜单或已选中的电影详情标签页读取公开字段，按豆瓣条目号在本机合并 JSON。不请求详情页，不连接数据库。",
+  "version": "1.2.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn9PRdoz7Ojb2tJDxaucrLEvwKxKOsEOlzpZxKWjZrdVE7WeR/D0aBi1YxFEOyLa2YRmNhqBusvwwDbjTdVtkt7JOBWEl2/CTCVs5H5/Lc3SBvx1MAb36g1B7efmLLH2l9VnOBGcwscLVLCaNX2wsdapCx3M78ugGwO84r2DKdX5zyMECvLyMCqssw9TFq0hVxAtcc0Vtg5X12zhtsejnPhSH8CW44pXqtTMvaN3RS1ZrtZkUrZqXYCRTWYOrYkqub3N4SyUqDxJvgH9zs5Xv4F3H4Tv7rZiM3feq+Jc/HqqcrOAHC7MT4ie6m1eEMej2W6zUy8BtIKQt3CRdKuUeUQIDAQAB",
+  "icons": {
+    "16": "seed16.png",
+    "32": "seed32.png",
+    "48": "seed48.png",
+    "128": "seed128.png"
+  },
+  "action": {
+    "default_title": "新豆瓣 · 榜单和已选详情",
+    "default_popup": "panel.html"
+  },
+  "host_permissions": [
+    "http://127.0.0.1:8015/*"
+  ],
+  "optional_host_permissions": [
+    "https://movie.douban.com/*"
+  ],
+  "background": {
+    "service_worker": "bridge.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ]
+}

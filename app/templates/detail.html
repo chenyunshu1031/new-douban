@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_film.html" import cover, directors, starbar, pager %}
+{% from "_activity.html" import actions, histogram %}
+{% if social %}{% from "_community.html" import member_link, heart, save_movie %}{% endif %}
+{% block title %}{{ film.title }} ({{ film.release_value[:4] }}){% endblock %}
+{% block content %}
+<div class="back-row">
+  <a href="{{ back_link|default(filters.link()) }}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10H3m6-6-6 6 6 6"/></svg>
+    返回{{ back_title|default('电影库') }}</a>
+</div>
+<article class="detail" data-work="{{ film.work_id }}">
+  <div class="film-intro" data-enter>
+    {{ cover(film) }}
+    <div class="film-info">
+      <h1>{{ film.title }} <span>({{ film.release_value[:4] }})</span></h1>
+      {% if film.original_title %}<p class="original">{{ film.original_title }}</p>{% endif %}
+      <dl class="facts">
+        <dt>导演</dt><dd>{{ directors(film) }}</dd>
+        <dt>上映日期</dt><dd>{{ film.release_value }}</dd>
+        <dt>片长</dt><dd>{{ (film.runtime_min|string ~ ' 分钟') if film.runtime_min else '暂无资料' }}</dd>
+        {% if film.cut_label %}<dt>版本</dt><dd>{{ film.cut_label }}</dd>{% endif %}
+        <dt>标签</dt><dd class="film-tags">
+          {% for tag in film.tags %}<a href="{{ '/movies?tag=' ~ (tag|urlencode) if filters.ranked else filters.link(q='', tags=(tag,), page=1) }}">{{ tag }}</a>{% else %}暂无标签{% endfor %}
+        </dd>
+      </dl>
+    </div>
+    <div class="my-movie" id="my-movie">
+      {% if notice %}<p role="status" class="saved">{{ notice }}</p>{% endif %}
+      {% if person and csrf %}
+        {{ actions(film.work_id, person, filters.link(film.work_id, activity=true, reviews=review_page), csrf) }}
+        {% if social %}{{ save_movie(proof, film, choices|default([])) }}{% endif %}
+      {% elif not person %}
+        <p class="sign-to-rate"><a href="/login{{ auth_suffix|default('?movie=' ~ film.work_id) }}">登录</a> 标记、评分、写短评或加入豆列</p>
+      {% endif %}
+    </div>
+    <aside class="scores" aria-label="评分对照">
+      <section class="douban">
+        <h2>豆瓣评分</h2>
+        {% if film.score is not none %}
+          <div class="score-value"><strong>{{ film.score|score }}</strong><span>/ {{ film.scale_max|int }}</span></div>
+          {{ starbar(film.score,film.scale_max) }}
+          <p>{% if film.voter_count is not none %}{{ film.voter_count|number }} 人评分{% else %}评分人数未知{% endif %}</p>
+        {% else %}<p class="not-rated">暂无评分</p>{% endif %}
+      </section>
+      <section class="site">
+        <h2>本站评分</h2>
+        {% if film.votes and film.mean_score is not none %}
+          <div class="score-value"><strong>{{ film.mean_score|score }}</strong><span>/ 5</span></div>
+          {{ starbar(film.mean_score,5) }}
+        {% else %}<p class="not-rated">暂无评分</p>{% endif %}
+        <p>{{ film.votes|number }} 人评分</p>
+        {% if film.s1 is defined %}{{ histogram(film) }}{% endif %}
+      </section>
+    </aside>
+  </div>
+  <section class="synopsis">
+    <h2>剧情简介</h2>
+    <p>{{ film.synopsis or '暂无简介' }}</p>
+  </section>
+  <section class="reviews local" id="local-reviews">
+    <h2>本站短评 <span>{{ film.review_count }} 条</span></h2>
+    {% for review in local_reviews %}
+    <article class="local-entry" id="review-{{ review.review_id }}">
+      <h3>{% if social %}{{ member_link(review.author_id, review.author) }}{% else %}{{ review.author }}{% endif %}
+        {% if person and person.review_id == review.review_id %}<a class="mine" href="#my-movie">我的短评</a>{% endif %}
+        <time datetime="{{ review.created_at.isoformat() }}">{{ review.created_at|localdate }}</time>
+        {% if review.updated_at and review.updated_at > review.created_at %}<span class="edited">已编辑</span>{% endif %}
+      </h3>
+      <p>{{ review.body }}</p>
+      {% if social %}{{ heart(review, person, 'movie', proof) }}{% endif %}
+    </article>
+    {% else %}
+      <div class="review-empty"><p class="quiet">还没有本站用户发表短评。</p>
+        {% if person %}<a class="mine" href="#my-movie">写下第一条短评 →</a>
+        {% else %}<a href="/login{{ auth_suffix|default('?movie=' ~ film.work_id) }}">登录写短评 →</a>{% endif %}
+      </div>
+    {% endfor %}
+    {{ pager(review_page, review_pages, filters, film.work_id) }}
+  </section>
+  <section class="reviews external">
+    <h2>豆瓣短评摘录 <span>{{ external_reviews|length }} 条</span></h2>
+    {% for review in external_reviews %}
+      <blockquote>{{ review.body }}</blockquote>
+    {% else %}<p class="quiet">暂无豆瓣短评摘录</p>{% endfor %}
+    {% if film.observed_at %}<p class="source-date">豆瓣评分采集于 {{ film.observed_at|localdate }}</p>{% endif %}
+  </section>
+</article>
+{% endblock %}

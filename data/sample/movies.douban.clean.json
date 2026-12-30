@@ -1,0 +1,636 @@
+{
+  "board": {
+    "list_method": "top250_visible_dom",
+    "list_observed_at": "2026-12-26T15:48:02.218Z",
+    "list_snapshot": "20261226T154802218Z-dom",
+    "list_url": "https://movie.douban.com/top250"
+  },
+  "format": "pj2.movie_sample.v1",
+  "policy_ref": "PJ2:personal-local-course:no-redistribution",
+  "records": [
+    {
+      "directors": [
+        "弗兰克·德拉邦特"
+      ],
+      "external_id": "1292052",
+      "genres": [
+        "犯罪",
+        "剧情"
+      ],
+      "list_directors": [
+        "弗兰克·德拉邦特 Frank Darabont"
+      ],
+      "list_rating": {
+        "score": "9.7",
+        "voter_count": 3375986
+      },
+      "locator": "https://movie.douban.com/subject/1292052/",
+      "maximum": "10",
+      "member_tags": [
+        "犯罪",
+        "越狱",
+        "励志",
+        "信念"
+      ],
+      "method": "saved_html",
+      "minimum": "2",
+      "observed_at": "2026-12-26T14:54:56+00:00",
+      "rank": 1,
+      "release": "1994-09-10",
+      "release_dates": [
+        {
+          "date": "2026-08-28",
+          "label": "中国大陆"
+        },
+        {
+          "date": "1994-09-10",
+          "label": "多伦多电影节"
+        },
+        {
+          "date": "1994-10-14",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "人的生命不过是从一个洞穴通往另一个世界..然后在那个世界的雨中继续颤抖.i hope",
+          "comment_key": "28737569"
+        },
+        {
+          "body": "恐惧让你沦为囚犯，希望让你重获自由。——《肖申克的救赎》",
+          "comment_key": "32514679"
+        }
+      ],
+      "runtime_min": 142,
+      "scale_basis": "detail",
+      "score": "9.7",
+      "synopsis": "一场谋杀案使银行家安迪（蒂姆·罗宾斯 Tim Robbins 饰）蒙冤入狱，谋杀妻子及其情人的指控将囚禁他终生。在肖申克监狱的首次现身就让监狱“大哥”瑞德（摩根·弗里曼 Morgan Freeman 饰）对他另眼相看。瑞德帮助他搞到一把石锤和一幅女明星海报，两人渐成患难 之交。很快，安迪在监狱里大显其才，担当监狱图书…",
+      "tags": [
+        "犯罪",
+        "剧情",
+        "越狱",
+        "励志",
+        "信念"
+      ],
+      "title": "肖申克的救赎",
+      "title_year": "1994",
+      "voter_source": "v:votes",
+      "voters": 3375962
+    },
+    {
+      "directors": [
+        "陈凯歌"
+      ],
+      "external_id": "1291546",
+      "genres": [
+        "剧情",
+        "爱情",
+        "同性"
+      ],
+      "list_directors": [
+        "陈凯歌 Kaige Chen"
+      ],
+      "list_rating": {
+        "score": "9.6",
+        "voter_count": 2474229
+      },
+      "locator": "https://movie.douban.com/subject/1291546/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:20:54.424Z",
+      "rank": 2,
+      "release": "1993-01-01",
+      "release_dates": [
+        {
+          "date": "1993-07-26",
+          "label": "中国大陆"
+        },
+        {
+          "date": "1993-01-01",
+          "label": "中国香港"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "他竟当面一语点破：虞姬是真虞姬，霸王是假霸王。",
+          "comment_key": "21969686"
+        },
+        {
+          "body": "陈凯歌可以靠它吃两辈子饭了，现在看来江郎才尽也情有可原",
+          "comment_key": "24303417"
+        }
+      ],
+      "runtime_min": 171,
+      "scale_basis": "detail",
+      "score": "9.6",
+      "synopsis": "段小楼（张丰毅）与程蝶衣（张国荣）是一对打小一起长大的师兄弟，两人一个演生，一个饰旦，一向配合天衣无缝，尤其一出《霸王别姬》，更是誉满京城，为此，两人约定合演一辈子《霸王别姬》。但两人对戏剧与人生关系的理解有本质不同，段小楼深知戏非人生，程蝶衣则是人戏不分。 段小楼在认为该成家立业之时迎娶了名妓菊仙（巩俐），致使程蝶…",
+      "tags": [
+        "剧情",
+        "爱情",
+        "同性"
+      ],
+      "title": "霸王别姬",
+      "title_year": "1993",
+      "voter_source": "v:votes",
+      "voters": 2474250
+    },
+    {
+      "directors": [
+        "詹姆斯·卡梅隆"
+      ],
+      "external_id": "1292722",
+      "genres": [
+        "剧情",
+        "爱情",
+        "灾难"
+      ],
+      "list_directors": [
+        "詹姆斯·卡梅隆 James Cameron"
+      ],
+      "list_rating": {
+        "score": "9.5",
+        "voter_count": 2551545
+      },
+      "locator": "https://movie.douban.com/subject/1292722/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:20:54.466Z",
+      "rank": 3,
+      "release": "1997-11-01",
+      "release_dates": [
+        {
+          "date": "1998-04-03",
+          "label": "中国大陆"
+        },
+        {
+          "date": "2023-04-03",
+          "label": "中国大陆重映"
+        },
+        {
+          "date": "1997-11-01",
+          "label": "东京电影节"
+        },
+        {
+          "date": "1997-12-19",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "“我甚至连一张他的画像都没有，但他永远活在我心中。” 要敢说，这是我一直深爱的电影。 3D效果言过其实；被删裸戏无察觉…",
+          "comment_key": "141931"
+        },
+        {
+          "body": "那对对死无所畏惧的老夫妇，那个不为外界干扰的乐队，那个为生而做一次假父亲的男人，那个为爱人吹响口哨的女人。都是为了一种…",
+          "comment_key": "7195771"
+        }
+      ],
+      "runtime_min": 194,
+      "scale_basis": "detail",
+      "score": "9.5",
+      "synopsis": "1912年4月10日，号称 “世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了它完工后的首次商业航行，从英国的南安普顿出发驶往美国纽约。富家少女罗丝（凯特·温丝莱特）与母亲及未婚夫卡尔坐上了头等舱；另一边，放荡不羁的少年画家杰克（莱昂纳多·迪卡普里奥）也在码头的一场赌博中 赢得了下等舱的船票。 罗丝厌倦了上流社会虚伪的…",
+      "tags": [
+        "剧情",
+        "爱情",
+        "灾难"
+      ],
+      "title": "泰坦尼克号",
+      "title_year": "1997",
+      "voter_source": "v:votes",
+      "voters": 2551677
+    },
+    {
+      "directors": [
+        "罗伯特·泽米吉斯"
+      ],
+      "external_id": "1292720",
+      "genres": [
+        "剧情",
+        "爱情"
+      ],
+      "list_directors": [
+        "罗伯特·泽米吉斯 Robert Zemeckis"
+      ],
+      "list_rating": {
+        "score": "9.5",
+        "voter_count": 2476155
+      },
+      "locator": "https://movie.douban.com/subject/1292720/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:20:54.458Z",
+      "rank": 4,
+      "release": "1994-06-23",
+      "release_dates": [
+        {
+          "date": "1994-06-23",
+          "label": "洛杉矶首映"
+        },
+        {
+          "date": "1994-07-06",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "妈妈说，生活就像一盒巧克力……请不要再续下一句，耳朵听的起了茧子。",
+          "comment_key": "142006"
+        },
+        {
+          "body": "羡慕珍妮，不管她多么叛逆、落魄、堕落，永远有阿甘在等她回来",
+          "comment_key": "53981583"
+        }
+      ],
+      "runtime_min": null,
+      "scale_basis": "same_source_consensus",
+      "score": "9.5",
+      "synopsis": "阿甘（汤姆·汉克斯 饰）于二战结束后不久出生在美国南方阿拉巴马州一个闭塞的小镇，他先天弱智，智商只有75，然而他的妈妈是一个性格坚强的女性，她常常鼓励阿甘“傻人有傻福”，要他自强不息。 阿甘像普通孩子一样上学，并且认识了一生的朋友和至爱珍妮（罗宾·莱特·潘 饰），在珍妮 和妈妈的爱护下，阿甘凭着上帝赐予的“飞毛腿”开…",
+      "tags": [
+        "剧情",
+        "爱情"
+      ],
+      "title": "阿甘正传",
+      "title_year": "1994",
+      "voter_source": "v:votes",
+      "voters": 2476175
+    },
+    {
+      "directors": [
+        "宫崎骏"
+      ],
+      "external_id": "1291561",
+      "genres": [
+        "剧情",
+        "动画",
+        "奇幻"
+      ],
+      "list_directors": [
+        "宫崎骏 Hayao Miyazaki"
+      ],
+      "list_rating": {
+        "score": "9.4",
+        "voter_count": 2590183
+      },
+      "locator": "https://movie.douban.com/subject/1291561/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:20:54.436Z",
+      "rank": 5,
+      "release": "2001-07-20",
+      "release_dates": [
+        {
+          "date": "2019-06-21",
+          "label": "中国大陆"
+        },
+        {
+          "date": "2001-07-20",
+          "label": "日本"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "每次看这些神作的时候想到这是动画片这是一群牛人一笔一笔画出来的,就觉得漏看掉一帧都实在是对不起他们啊",
+          "comment_key": "33217331"
+        },
+        {
+          "body": "不努力工作会变成猪",
+          "comment_key": "6219240"
+        }
+      ],
+      "runtime_min": 125,
+      "scale_basis": "detail",
+      "score": "9.4",
+      "synopsis": "千寻和爸爸妈妈一同驱车前往新家，在郊外的小路上不慎进入了神秘的隧道——他们去到了另外一个诡异世界—一个中世纪的小镇。远处飘来食物的香味，爸爸妈妈大快朵颐，孰料之后变成了猪！这时小镇上渐渐来了许多样子古怪、半透明的人。 千寻仓皇逃出，一个叫小白的人救了他，喂了她阻止身体消 失的药，并且告诉她怎样去找锅炉爷爷以及汤婆婆，…",
+      "tags": [
+        "剧情",
+        "动画",
+        "奇幻"
+      ],
+      "title": "千与千寻",
+      "title_year": "2001",
+      "voter_source": "v:votes",
+      "voters": 2590337
+    },
+    {
+      "directors": [
+        "克里斯托弗·诺兰"
+      ],
+      "external_id": "1889243",
+      "genres": [
+        "剧情",
+        "科幻",
+        "冒险"
+      ],
+      "list_directors": [
+        "克里斯托弗·诺兰 Christopher Nolan"
+      ],
+      "list_rating": {
+        "score": "9.4",
+        "voter_count": 2250684
+      },
+      "locator": "https://movie.douban.com/subject/1889243/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:02:30.592Z",
+      "rank": 6,
+      "release": "2014-11-07",
+      "release_dates": [
+        {
+          "date": "2014-11-12",
+          "label": "中国大陆"
+        },
+        {
+          "date": "2020-08-02",
+          "label": "中国大陆重映"
+        },
+        {
+          "date": "2014-11-07",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "时间可以伸缩和折叠，唯独不能倒退。你的鹤发或许是我的童颜，而我一次呼吸能抵过你此生的岁月。",
+          "comment_key": "860606104"
+        },
+        {
+          "body": "太壮阔了，无以言表！40'渐入佳境，80'叹为观止，120'泪流满面，160'恍如隔世…不曾如此贴近浩瀚星空，被它环抱…",
+          "comment_key": "861991583"
+        }
+      ],
+      "runtime_min": 169,
+      "scale_basis": "detail",
+      "score": "9.4",
+      "synopsis": "近未来的地球黄沙遍野，小麦、秋葵等基础农作物相继因枯萎病灭绝，人类不再像从前那样仰望星空，放纵想象力和灵感的迸发，而是每日在沙尘暴的肆虐下倒数着所剩不多的光景。在家务农的前NASA宇航员库珀（马修·麦康纳 Matthew McConaughey 饰）接连在女儿墨菲（麦肯吉·弗依 Mackenzie Foy 饰）的书房…",
+      "tags": [
+        "剧情",
+        "科幻",
+        "冒险"
+      ],
+      "title": "星际穿越",
+      "title_year": "2014",
+      "voter_source": "v:votes",
+      "voters": 2250722
+    },
+    {
+      "directors": [
+        "罗伯托·贝尼尼"
+      ],
+      "external_id": "1292063",
+      "genres": [
+        "剧情",
+        "喜剧",
+        "爱情",
+        "战争"
+      ],
+      "list_directors": [
+        "罗伯托·贝尼尼 Roberto Benigni"
+      ],
+      "list_rating": {
+        "score": "9.5",
+        "voter_count": 1510079
+      },
+      "locator": "https://movie.douban.com/subject/1292063/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:02:36.147Z",
+      "rank": 7,
+      "release": "1997-12-20",
+      "release_dates": [
+        {
+          "date": "2020-01-03",
+          "label": "中国大陆"
+        },
+        {
+          "date": "1997-12-20",
+          "label": "意大利"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "我以为如此智慧的一个人，在那几声枪响过后，必定是会走出来，继续对他的公主说早安的...",
+          "comment_key": "261128694"
+        },
+        {
+          "body": "人生，就是喜剧，就是一场1000分的游戏。千万别哭，不然那个迈着正步去赴死的犹太人会笑话你的。",
+          "comment_key": "26757809"
+        }
+      ],
+      "runtime_min": null,
+      "scale_basis": "same_source_consensus",
+      "score": "9.5",
+      "synopsis": "犹太青年圭多（罗伯托·贝尼尼）邂逅美丽的女教师多拉（尼可莱塔·布拉斯基），他彬彬有礼的向多拉鞠躬：“早安！公主！”。历经诸多令人啼笑皆非的周折后，天遂人愿，两人幸福美满的生活在一起。 然而好景不长，法西斯政权下，圭多和儿子被强行送往犹太人集中营。多拉虽没有犹太血统，毅然同行，与丈夫儿子分开关押在一个集中营里。聪明乐天…",
+      "tags": [
+        "剧情",
+        "喜剧",
+        "爱情",
+        "战争"
+      ],
+      "title": "美丽人生",
+      "title_year": "1997",
+      "voter_source": "v:votes",
+      "voters": 1510093
+    },
+    {
+      "directors": [
+        "吕克·贝松"
+      ],
+      "external_id": "1295644",
+      "genres": [
+        "剧情",
+        "动作",
+        "犯罪"
+      ],
+      "list_directors": [
+        "吕克·贝松 Luc Besson"
+      ],
+      "list_rating": {
+        "score": "9.4",
+        "voter_count": 2593769
+      },
+      "locator": "https://movie.douban.com/subject/1295644/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:02:36.180Z",
+      "rank": 8,
+      "release": "1994-09-14",
+      "release_dates": [
+        {
+          "date": "2024-11-01",
+          "label": "中国大陆"
+        },
+        {
+          "date": "1994-09-14",
+          "label": "法国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "一半的魅力来自反派：Gary Oldman.",
+          "comment_key": "18736491"
+        },
+        {
+          "body": "萝莉有颗御姐心，正太有个大叔身——邪恶又天真、残酷又温柔，多完美~",
+          "comment_key": "21969705"
+        }
+      ],
+      "runtime_min": 133,
+      "scale_basis": "detail",
+      "score": "9.4",
+      "synopsis": "里昂（让·雷诺饰）是名孤独的职业杀手，受人雇佣。一天，邻居家小姑娘马蒂尔达（纳塔丽·波特曼饰)敲开他的房门，要求在他那里暂避杀身之祸。原来邻居家的主人是警方缉毒组的眼线，只因贪污了一小包毒品而遭恶警（加里·奥德曼饰）杀害全家的惩罚。马蒂尔达得到里昂的留救，幸免于难，并留在里昂那里。里昂教小女孩使枪，她教里昂法文，两人…",
+      "tags": [
+        "剧情",
+        "动作",
+        "犯罪"
+      ],
+      "title": "这个杀手不太冷",
+      "title_year": "1994",
+      "voter_source": "v:votes",
+      "voters": 2593787
+    },
+    {
+      "directors": [
+        "克里斯托弗·诺兰"
+      ],
+      "external_id": "3541415",
+      "genres": [
+        "剧情",
+        "科幻",
+        "悬疑",
+        "冒险"
+      ],
+      "list_directors": [
+        "克里斯托弗·诺兰 Christopher Nolan"
+      ],
+      "list_rating": {
+        "score": "9.4",
+        "voter_count": 2376133
+      },
+      "locator": "https://movie.douban.com/subject/3541415/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:02:36.208Z",
+      "rank": 9,
+      "release": "2010-07-16",
+      "release_dates": [
+        {
+          "date": "2010-09-01",
+          "label": "中国大陆"
+        },
+        {
+          "date": "2020-08-28",
+          "label": "中国大陆重映"
+        },
+        {
+          "date": "2010-07-16",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "卡梅隆负责革新电影技术，诺兰负责革新电影结构...",
+          "comment_key": "277134304"
+        },
+        {
+          "body": "大概广电局也不知道该从哪里剪",
+          "comment_key": "288799445"
+        }
+      ],
+      "runtime_min": 148,
+      "scale_basis": "detail",
+      "score": "9.4",
+      "synopsis": "道姆·柯布（莱昂纳多·迪卡普里奥 Leonardo DiCaprio 饰）与同事阿瑟（约瑟夫·戈登-莱维特 Joseph Gordon-Levitt 饰）和纳什（卢卡斯·哈斯 Lukas Haas 饰）在一次针对日本能源大亨齐藤（渡边谦 饰）的盗梦行动中失败，反被齐藤利用。齐藤威逼利诱因遭通缉而流亡海外的柯布帮他拆分…",
+      "tags": [
+        "剧情",
+        "科幻",
+        "悬疑",
+        "冒险"
+      ],
+      "title": "盗梦空间",
+      "title_year": "2010",
+      "voter_source": "v:votes",
+      "voters": 2376152
+    },
+    {
+      "directors": [
+        "彼得·威尔"
+      ],
+      "external_id": "1292064",
+      "genres": [
+        "剧情",
+        "科幻"
+      ],
+      "list_directors": [
+        "彼得·威尔 Peter Weir"
+      ],
+      "list_rating": {
+        "score": "9.4",
+        "voter_count": 2072017
+      },
+      "locator": "https://movie.douban.com/subject/1292064/",
+      "maximum": "10",
+      "member_tags": null,
+      "method": "selected_detail_dom",
+      "minimum": "2",
+      "observed_at": "2026-12-26T17:02:36.221Z",
+      "rank": 10,
+      "release": "1998-06-05",
+      "release_dates": [
+        {
+          "date": "1998-06-05",
+          "label": "美国"
+        }
+      ],
+      "release_source": "title_year_earliest",
+      "reviews": [
+        {
+          "body": "“如果再也不能见到你，祝你早安，午安和晚安。”",
+          "comment_key": "141906"
+        },
+        {
+          "body": "他用别人的相片拼凑出她的样子， 在这个虚假的，冷漠无情的世界里只有这份思念是唯一的真实",
+          "comment_key": "233029267"
+        }
+      ],
+      "runtime_min": 103,
+      "scale_basis": "detail",
+      "score": "9.4",
+      "synopsis": "楚门（金•凯瑞 Jim Carrey 饰）是一个平凡得不能再平凡的人，除了一些有些稀奇的经历之外——初恋女友突然失踪、溺水身亡的父亲忽然似乎又出现在眼前，他和绝大多数30多岁的美国男人绝无异样。这令他倍感失落。他也曾试过离开自己生活了多年的地方，但总因种种理由而不能成行。 直到有一天，他忽然发觉自己似乎一直在被人跟踪…",
+      "tags": [
+        "剧情",
+        "科幻"
+      ],
+      "title": "楚门的世界",
+      "title_year": "1998",
+      "voter_source": "v:votes",
+      "voters": 2072134
+    }
+  ],
+  "source": "douban_movie",
+  "synthetic": false
+}

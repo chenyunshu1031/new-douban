@@ -1,0 +1,107 @@
+S10 · 2026-12-30 · 本机独立复现 · 选取通过轮次的原始输出
+
+[pytest · 含离线 Edge]
+429 passed in 29.97s
+
+[PostgreSQL 14.24 · 七类测试与直接 SQL]
+PASS new_douban_repro 55463 marker id path owner verified 140024
+PASS schema tables=24 functions=26 views=9 triggers=13 indexes=46 temporary_create=false roles=6 nologin=true
+PASS T1 sample=real groups=1+9 movies=10 credits=10 directors=9 tags=16 tag_links=32 external_scores=10 external_reviews=20 local_votes=0 committed_replay=unchanged sql_rows=10
+PASS T2 register=303 profile=200 logout=303 duplicate=409 wrong=401 login=303 argon2id=true digest_bytes=32
+PASS sql guest films=10 pages=5+5 tags=16 pairs=120 keywords=9 keyword_with_tags=4 extra_tag_cases=6 tag_counts=true stable_order=true literal_wildcards=true
+PASS independent_tables=10 synopsis=10 credits=10 tag_links=32 external_reviews=20 references=10 local_votes=0 local_aggregates_match=true
+PASS http role=guest complete_catalog=10 details=10 combined=true empty=true page_bounds=true
+PASS http role=signed_in complete_catalog=10 details=10 combined=true empty=true page_bounds=true
+PASS T3 combined filters, keyword, guest, signed-in
+PASS grants direct_table_read_write_denied=42501 invalid_function_stars=8 CHECK=23514 ck_ratings_stars=3 ck_reviews_body=2 invalid_status=true
+PASS ranking initial entries=0 order=avg_desc_votes_desc_id_asc only_local=true
+PASS stats first votes=1 mean=5.0000000000000000 stars_1_to_5=[0, 0, 0, 0, 1] hand_table_view_html_match=true external_unchanged=true
+PASS status=want_doing_done_repeat review_first=true review_edit_same_id=true max_body=4000 invalid_http_stars=8 duplicates=uq_reviews,uq_ratings SQLSTATE=23505 simultaneous_http=303,409
+PASS cross_account_no_own_row=403 extra_ids=400 cross_session=403 origin=403 both_authors_independent=true profile_filters=true guest_write=401
+PASS stats second votes=2 mean=3.0000000000000000 stars_1_to_5=[1, 0, 0, 0, 1] hand_table_view_html_match=true external_unchanged=true
+PASS stats all_five votes=5 mean=3.0000000000000000 stars_1_to_5=[1, 1, 1, 1, 1] hand_table_view_html_match=true external_unchanged=true
+PASS stats edited votes=5 mean=2.4000000000000000 stars_1_to_5=[1, 2, 1, 1, 0] hand_table_view_html_match=true external_unchanged=true
+PASS stats deleted votes=4 mean=2.5000000000000000 stars_1_to_5=[1, 1, 1, 1, 0] hand_table_view_html_match=true external_unchanged=true
+PASS stats restored votes=0 mean=None stars_1_to_5=[0, 0, 0, 0, 0] hand_table_view_html_match=true external_unchanged=true
+PASS ranking restored entries=0 order=avg_desc_votes_desc_id_asc only_local=true
+PASS status_rating_review_independent=true second_connection_no_dirty_read=true
+PASS ranking ties entries=5 order=avg_desc_votes_desc_id_asc only_local=true
+PASS ranking after_edit entries=5 order=avg_desc_votes_desc_id_asc only_local=true
+PASS ranking after_delete entries=4 order=avg_desc_votes_desc_id_asc only_local=true
+PASS injected_failure=23514 multi_statement_rollback=true
+PASS T4 T6 rating and review CRUD, mean, count, five buckets
+PASS database blocked_base_access=42501 self_follow_and_self_like=23514 foreign_keys=4 SQLSTATE=23503 invalid_collection_name=23514
+PASS lists create_edit_same_id_time=true add_two=true null_reason_edit_clear=true remove=true public_access=true cross_account=5_denied atomic_failure=true cascade_items_only=true
+PASS likes totals=0,1,2,1 self_denied=true no_external_route=true edited_likes_kept=true unlike_owned=true review_delete_cascade=true
+PASS follows mutual_and_directional=true self_denied=true followers=true feed=30_of_40 original_time_and_order=true edits_in_place=true delete_unfollow_removed=true independent_sql=true
+PASS concurrent_http=items_likes_follows response_each=303,409 database_each=23505
+PASS T5 T7 constraints, lists, likes, follows, feed
+PASS rollback=24_tables users=0 sessions=0 local_ratings=0 local_reviews=0 movies=10
+PASS TCP 127.0.0.1:18063 home=200 catalog=200 combined=200 login=200 foreign_host=400 foreign_origin=403 valid_origin_bad_login=401
+PASS AUTO 7/7 restart TCP
+PASS SQL01 movies=10 directors_links=10 tag_links=32
+PASS SQL02 external=10 local_votes=0 mean=NULL
+PASS SQL 23505 uq_ratings
+PASS SQL 23514 ck_ratings_stars
+PASS SQL 23514 ck_ratings_stars
+PASS SQL 23514 ck_ratings_stars
+PASS SQL 23505 pk_review_likes
+PASS SQL 23514 tr_review_likes_guard
+PASS SQL 23505 pk_follows
+PASS SQL 23514 ck_follows_different
+PASS SQL06 2 3 [1, 0, 0, 0, 1] external_constant
+PASS SQL06 2 2.5 [1, 0, 0, 1, 0] external_constant
+PASS SQL06 1 4 [0, 0, 0, 1, 0] external_constant
+PASS SQL07 likes=1->0 cascade
+PASS SQL08 status_rolled_back=true 23514
+PASS SQL09 Seq Scan - rows=1 same_id=true with_type
+PASS SQL09 Index Scan ix_works_type_page rows=1 same_id=true with_type
+PASS SQL09 Index Scan ix_works_title rows=1 same_id=true title_year
+PASS SQL rollback=24 tables unchanged
+
+[curl.exe · 含准备表单和回读请求]
+GET /movies expected 200 actual 200
+GET /movies?q=星&tag=科幻&tag=冒险 expected 200 actual 200
+GET /movies/0 expected 404 actual 404
+GET /movies?page=0 expected 400 actual 400
+POST /movies/9/activity expected 401 actual 401
+GET /register expected 200 actual 200
+POST /register expected 303 actual 303
+GET /me expected 200 actual 200
+GET /register expected 200 actual 200
+POST /register expected 409 actual 409
+GET /login expected 200 actual 200
+POST /login expected 401 actual 401
+GET /login expected 200 actual 200
+POST /login expected 303 actual 303
+GET /me expected 200 actual 200
+GET /movies?q=千与千寻 expected 200 actual 200
+GET /movies/3 expected 200 actual 200
+POST /movies/3/activity expected 303 actual 303
+GET /movies/3 expected 200 actual 200
+POST /movies/3/activity expected 409 actual 409
+GET /movies/3 expected 200 actual 200
+POST /movies/3/activity expected 303 actual 303
+GET /movies/3 expected 200 actual 200
+PASS curl guest & auth, profile, cookie, CSRF, peer rating and local short review confirmed; target= /movies/9 peer_movie= /movies/3
+
+[Edge · 自动测试]
+PASS automatic sign-up logout sign-in profile
+PASS create add 1
+PASS follow feed=2 like=1
+PASS unlike=0 unfollow events=0
+PASS rating and review created edited removed independently
+
+[手工操作 · 游客回读 · UTC 时间 / 本站均分 / 1 到 5 星人数 / 是否有短评]
+GUEST 2026-12-30T05:08:54.756Z empty 00000 false
+GUEST 2026-12-30T05:10:29.128Z 5.0 00001 false
+GUEST 2026-12-30T05:10:41.612Z 4.0 00010 false
+GUEST 2026-12-30T05:11:04.253Z 4.0 00010 true
+GUEST 2026-12-30T05:11:58.300Z empty 00000 true
+GUEST 2026-12-30T05:12:07.623Z empty 00000 false
+PASS guest recheck after manual deletion: movie=9 votes=0 mean=NULL_display local_reviews=0
+PASS guest filter result count=1
+
+[结束检查]
+FINAL sources_unchanged=true [{'films': 10, 'users': 4, 'votes': 1, 'reviews': 1, 'lists': 1, 'follows': 0, 'likes': 0}]
+STOPPED

@@ -6,7 +6,7 @@
     "list_url": "https://movie.douban.com/top250"
   },
   "format": "pj2.movie_sample.v1",
-  "policy_ref": "PJ2:personal-local-course:no-redistribution",
+  "policy_ref": "data/sample/README.md#数据范围",
   "records": [
     {
       "directors": [

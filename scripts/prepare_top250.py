@@ -11,6 +11,7 @@ from .top250_details import MERGED, SELECTED, prepare
 from .top250_list import DOM, ROOT
 
 FORMAT = "pj2.movie_sample.v1"
+SAMPLE_REF = "data/sample/README.md#数据范围"
 SAVED = "saved_html"
 DEFAULT = PROJECT / "04_最终提交" / "data" / "sample" / "movies.douban.clean.json"
 # Only this pair was reconciled using the full bilingual credits of these two films.
@@ -55,15 +56,22 @@ def project(merged):
         if row["minimum"] is None and row["maximum"] is None:
             row["minimum"], row["maximum"] = limits
             row["scale_basis"] = "same_source_consensus"
-    return dict(format=FORMAT, source=REAL, policy_ref=LOCAL_POLICY, synthetic=False, board=board,
+    return dict(format=FORMAT, source=REAL, policy_ref=SAMPLE_REF, synthetic=False, board=board,
                 records=records)
+
+
+def normalize_sample(data):
+    """Map the legacy file reference only. Database batches retain LOCAL_POLICY."""
+    if isinstance(data, dict) and data.get("policy_ref") == LOCAL_POLICY:
+        return {**data, "policy_ref": SAMPLE_REF}
+    return data
 
 
 def batches(data):
     """Validate the standalone file and derive only whitelisted pj2.import_work fields."""
     require(set(data) == {"format", "source", "policy_ref", "synthetic", "board", "records"}
             and data["format"] == FORMAT and data["source"] == REAL
-            and data["policy_ref"] == LOCAL_POLICY and data["synthetic"] is False, "sample_origin")
+            and data["policy_ref"] in (SAMPLE_REF, LOCAL_POLICY) and data["synthetic"] is False, "sample_origin")
     board = data["board"]
     require(board["list_url"] == ROOT and board["list_method"] == DOM
             and re.fullmatch(r"\d{8}T\d{9}Z-dom", board["list_snapshot"])
@@ -149,7 +157,7 @@ def main():
         data = build_sample()
         if not args.verify:
             write_new(target, data)
-        require(read(target) == data, "clean_sample_mismatch")
+        require(normalize_sample(read(target)) == data, "clean_sample_mismatch")
         report(data)
         print("PJ2_TOP10_CLEAN_OK database_access=false")
     except (ValueError, OSError, TypeError, KeyError, AttributeError, IndexError) as exc:

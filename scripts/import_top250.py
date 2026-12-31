@@ -12,7 +12,7 @@ import psycopg
 from .import_movies import password_prompt
 from .movie_db import DB, HOST, PORT, connect, guard, match_views, role, stage_local
 from .movie_io import LOCAL_POLICY, PROJECT, REAL, REPO, error_code, read, require
-from .prepare_top250 import DEFAULT, NOLAN, batches, build_sample
+from .prepare_top250 import DEFAULT, NOLAN, batches, build_sample, normalize_sample
 from .verify_movies import snapshot
 
 
@@ -240,7 +240,7 @@ def main():
         require(not str(source).startswith(("\\\\", "//")), "local_disk_required")
         data = read(source)
         if args.data is None:
-            require(data == build_sample(), "merged_sample_mismatch")
+            require(normalize_sample(data) == build_sample(), "merged_sample_mismatch")
         parts = batches(data)
         log(f"PJ2 S3 Top10 | {HOST}:{PORT}/{DB} | action={action} | validated=10")
         log("仅在本机窗口输入密码，输入不回显。")

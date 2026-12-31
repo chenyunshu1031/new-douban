@@ -1,8 +1,8 @@
 # 基于 PostgreSQL 和 FastAPI 的新豆瓣电影评分与兴趣社区系统
 
-本仓库为数据库课程大作业二的提交仓库 [new-douban](https://github.com/chenyunshu1031/new-douban)。数据库设计文档、测试用例和实验结果保存在 `docs/` 中，AI 使用记录见 [AI_USAGE_LOG.md](AI_USAGE_LOG.md)。项目报告和课程用清洗数据单独保存。
+本仓库为数据库课程大作业二的提交仓库 [new-douban](https://github.com/chenyunshu1031/new-douban)。项目以电影为例，实现作品检索、个人观影记录、评分统计和社区互动。所有业务数据保存在 PostgreSQL 中。
 
-本项目以电影为例，实现作品检索、个人观影记录、评分统计和社区互动。所有业务数据保存在 PostgreSQL 中。网站分别展示豆瓣参考评分和本站评分，本站高分榜只统计本站用户的有效评分。
+**仓库已包含 [10 部电影的清洗数据](data/sample/movies.douban.clean.json)和 20 条豆瓣短评摘录。** 下载并解压完整项目后，按[本地运行](#local-run)初始化数据库即可使用，无需另行下载数据、安装浏览器扩展或访问豆瓣。
 
 ## 功能
 
@@ -22,61 +22,74 @@
 | [database/](database/) | [建表入口](database/schema.sql)、[初始化模块](database/init/)、[评分视图](database/init/04_statistics.sql)、[权限](database/init/09_access.sql)和[查询示例](database/queries.sql) |
 | [scripts/](scripts/) 与 [extension/](extension/) | [HTTPX 爬虫](scripts/collect_movies.py)、[浏览器扩展](extension/top250/)、[清洗](scripts/clean_movies.py)、[批次转换](scripts/prepare_top250.py)和[事务导入](scripts/import_top250.py) |
 | [scripts/reproduce/](scripts/reproduce/) | 独立 PostgreSQL 实例的初始化、启动、停止与实库验证 |
+| [data/sample/](data/sample/) | [真实电影 JSON](data/sample/movies.douban.clean.json)、采集步骤和清洗规则 |
 | [tests/](tests/) | 自动化测试、浏览器检查和测试专用合成数据 |
 | [docs/](docs/) | 数据库设计、ER 图、测试用例、查询实验及执行计划 |
 
+<a id="local-run"></a>
+
 ## 本地运行
 
-已在 Windows、64 位 Python 3.13.7 和 PostgreSQL 14.24 上验证。只运行源码离线测试可直接完成第 1 步后转到“测试”。启动完整网站或执行七类实库测试还需要 PostgreSQL 14 和单独提供的真实样例。
+以下步骤适用于 Windows PowerShell，已在 64 位 Python 3.13.7 和 PostgreSQL 14.24 环境中验证。使用普通用户将项目解压到可写目录，在包含 `requirements.txt` 的仓库根目录打开 PowerShell。网站不依赖 Node.js。
 
 ### 1. 准备环境
 
-将仓库放在可写目录，使用普通用户在仓库根目录打开 PowerShell。依赖版本见 [requirements.txt](requirements.txt)。
+安装 Python 3.13 和 PostgreSQL 14，确保同一版本的 `initdb`、`pg_ctl` 和 `postgres` 可用。若 PostgreSQL 未加入 PATH，可先在当前终端执行以下命令，把示例路径换成实际安装目录。
 
 ```powershell
+$env:Path = "C:\Program Files\PostgreSQL\14\bin;$env:Path"
+```
+
+检查工具版本，创建虚拟环境并安装[项目依赖](requirements.txt)。
+
+```powershell
+initdb --version
+pg_ctl --version
+postgres --version
 py -3.13 -m venv .venv
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $python -m pip install -r requirements.txt
 & $python -m pip check
 ```
 
-没有 `py` 启动器时，确认 `python --version` 为 3.13 后使用 `python -m venv .venv`。每次新开终端，重新执行定义 `$python` 的一行。
+没有 `py` 启动器时，先用 `python --version` 确认版本为 3.13，再用 `python -m venv .venv` 创建环境。以下命令直接调用虚拟环境中的 Python，无需激活脚本。
 
-准备同一安装目录下的 `initdb`、`pg_ctl` 和 `postgres`。将它们所在的 `bin` 目录加入 PATH，或给下文每条 `scripts.reproduce` 命令附加 `--pg-bin "PostgreSQL 14 的 bin 目录"`。独立实例无需使用已有数据库的账号或服务。网站运行不依赖 Node.js。
-
-### 2. 准备示例数据
-
-真实电影的清洗 JSON、简介、短评正文及原始网页不随公开仓库分发。取得获准使用的课程样例后，将文件放在 `data/sample/movies.douban.clean.json`。也可在仓库外保存，在 `check_sample`、`create` 和 `verify` 命令末尾追加 `--sample "清洗 JSON 的完整路径"`。
+### 2. 检查示例数据
 
 ```powershell
 & $python -E -s -B -X utf8 -m scripts.check_sample
 ```
 
-该命令只读取文件，不建库、不联网。正式样例包含 10 部电影和 20 条外部短评。项目保留了 HTTPX 爬虫。详情页自动请求遇到验证跳转后停止，实际详情由程序解析人工打开的页面。来源、清洗规则和验证方法见[样例说明](data/sample/README.md)。测试夹具仅供自动化测试使用。
+程序默认读取 `data/sample/movies.douban.clean.json`，不联网、不连接数据库。输出应包含 `films=10`、`reviews=20` 和 `PASS batches=1+9`。如果找不到文件，先检查工作目录和下载内容是否完整。
 
-### 3. 建库与导入
+### 3. 首次建库与导入
 
 ```powershell
 & $python -E -s -B -X utf8 -m scripts.reproduce create
 ```
 
-按终端提示为新实例设置专用密码，至少 14 个可打印 ASCII 字符。程序在新目录 `.pj2-local` 中建立仅监听本机的 PostgreSQL 实例，创建 `new_douban_repro` 和项目角色，依次初始化 24 张表、9 个视图、26 个函数与 13 个触发器。
+按提示为新实例设置并确认专用密码，使用至少 14 个可打印 ASCII 字符。输入时不回显。请记住该密码，后续启动时使用。无需输入原有 PostgreSQL 服务的密码。
 
-导入程序在一个事务内提交两批电影，再重复导入并[逐部核对](database/check_movies.sql)。输出 `PJ2_CREATE_OK` 后实例停止。已有目录不会被覆盖。详细步骤见[数据库初始化说明](database/README.md)。
+程序在 `.pj2-local` 中初始化独立实例，创建 `new_douban_repro` 和项目角色，建立 24 张表、9 个视图、26 个函数和 13 个触发器。随后在一个事务内导入两批电影，重复导入并[逐部核对](database/check_movies.sql)。出现 `PJ2_CREATE_OK` 表示初始化完成，实例会自动停止。
+
+[建表总脚本](database/schema.sql)通过 psql 引用 [SQL 模块](database/init/)。上述 [Python 初始化程序](scripts/reproduce/install.py)直接按顺序执行相同的模块，并负责建库和权限配置。无需另外在 pgAdmin 中执行总脚本。详见[数据库说明](database/README.md)。
 
 ### 4. 启动与再次运行
 
 ```powershell
+$python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $python -E -s -B -X utf8 -m scripts.reproduce serve
 ```
 
-输入第 3 步的专用密码后，在浏览器打开 `http://127.0.0.1:18012/`。保持终端开启。按 Ctrl+C 可正常停止网站及本次实例。下次使用同一数据目录执行 `serve`，已有用户记录会保留。
+输入第 3 步设置的密码，打开 [http://127.0.0.1:18012/](http://127.0.0.1:18012/)。运行时保持终端开启，按 Ctrl+C 停止网站和独立实例。下次在同一目录执行第 4 步即可，已注册的账号和观影记录会保留。若第 1 步临时设置了 PATH，新开终端后需再次设置。
 
-1. 搜索“星”，同时选择“科幻”和“冒险”，打开《星际穿越》详情，分别查看两种评分。
-2. 注册后标记“看过”，写短评并打 5 星。改为 2 星，核对总人数和分布。撤销评分后，短评仍应保留。
-3. 把电影加入豆列，编辑推荐语。另一个账号可以查看豆列、关注作者并给短评点赞。删评后再检查点赞和动态。
+首次使用可以按以下顺序检查功能。
 
-### 5. 运行约束
+1. 电影库应显示 10 部作品。搜索“星”，同时选择“科幻”和“冒险”，应只剩《星际穿越》。
+2. 打开详情页查看豆瓣评分和两条外部短评。初始本站评分人数为 0，高分榜为空。注册网站账号后打 5 星，再改为 2 星，核对评分分布和榜单。
+3. 发表短评、创建豆列并加入电影。用另一浏览器会话注册第二个账号，关注第一位用户，查看好友动态并给短评点赞。
+
+### 5. 运行选项
 
 | 选项 | 默认值 | 使用方法 |
 | --- | --- | --- |
@@ -87,29 +100,36 @@ $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 默认端口被占用时可选用两个空闲高端口，例如 `--db-port 55439 --web-port 18017`。初始化中断时保留原目录排查，换一个新的 `--state` 路径重试。原开发库脚本有专用库名、路径和标记检查，新环境请使用 `scripts.reproduce`。
 
+## 数据采集与清洗
+
+1. 从已打开的豆瓣 Top250 榜单提取前 10 部电影的条目编号、链接和榜单字段。
+2. 自动请求详情页遇到验证跳转后停止。实际使用人工辅助采集，由程序解析 1 份已保存的 HTML 和 9 个已打开并选中的详情页。
+3. 按条目编号合并榜单与详情，核对片名和年份，整理上映日期、导演、标签和短评，生成仓库内的清洗 JSON。
+4. 导入时分别保存外部评分和本站评分。高分榜与星级分布仅使用本站用户的有效评分。
+
+[样例与采集说明](data/sample/README.md)列出了采集步骤、来源标记、清洗规则和入库核对值。原始网页、浏览器配置和个人账号未随项目提供。
+
 ## 测试
 
-**离线测试**　安装依赖后，在仓库根目录执行以下命令，无需连接数据库。
+**离线测试**　在第 1 步完成后即可运行，无需启动数据库。
 
 ```powershell
 & $python -E -s -B -X utf8 -m pytest -q -rs -p no:cacheprovider
 ```
 
-缺少原始页面、清洗数据或可选浏览器环境时，相应用例显示跳过。外置清洗文件可通过 PowerShell 变量 `$env:PJ2_TEST_SAMPLE` 指定完整路径。
+测试默认读取仓库内的 JSON。依赖原始 HTML、榜单快照或可选浏览器环境的用例在缺少相应材料时会跳过，`-rs` 会列出原因。
 
-**七类实库测试**　准备好真实样例后，先关闭日常体验站或另选端口，再执行以下命令。
+**七类实库测试**　以下命令使用单独的验证目录和端口，不需要先运行 `create` 或 `serve`。
 
 ```powershell
-& $python -E -s -B -X utf8 -u -m scripts.reproduce verify
+& $python -E -s -B -X utf8 -u -m scripts.reproduce verify --db-port 55439 --web-port 18017
 ```
 
-该命令创建独立实例，验证导入与查询、账号、搜索筛选、评分短评、数据库约束、评分统计和社区互动，并检查停库重启与 HTTP 访问。成功时退出码为 0，末行包含 `PJ2_S10_OK  7/7`。测试账号与互动回滚，实例停止，验证目录保留，临时密码不保存。
-
-测试步骤、输入、预期输出及实际结果见[七类测试记录](docs/S10_TESTS.md)。对应程序见[实库测试](scripts/reproduce/checks.py)。多表连接与索引实验另用独立数据库和合成数据，详见[实验脚本说明](scripts/bench/README.md)。
+程序会自动建库、导入、重启并执行[七类测试](docs/S10_TESTS.md)，最后检查实际 HTTP 响应。成功时退出码为 0，末行包含 `PJ2_S10_OK  7/7`。测试账号与互动记录回滚，独立实例停止，验证目录保留。多表连接与索引性能实验使用独立的合成数据，详见[实验脚本说明](scripts/bench/README.md)。
 
 ## 大作业二提交文档
 
-- [数据库设计文档](docs/DATABASE_DESIGN.md) · [独立 PDF](docs/新豆瓣数据库设计.pdf)
+- [数据库设计文档](docs/DATABASE_DESIGN.md)
 - [完整 ER 图](docs/diagrams/final/er-all.svg) · [交互版 ER 图](docs/diagrams/final/ER.html)（下载项目后在浏览器中打开）
 - [测试用例及结果](docs/S10_TESTS.md) · [查询实验及执行计划](docs/experiments/README.md)
 - [AI 使用日志节选](AI_USAGE_LOG.md) · [清洗样例说明](data/sample/README.md)

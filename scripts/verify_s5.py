@@ -73,12 +73,17 @@ def compare_catalog(store, rows, log):
         compare(Filters(tags=(t,)))
     for pair in combinations(tags, 2):
         compare(Filters(tags=pair))
+    # Verify duplicate, missing and mixed tags independently of HTTP parsing.
+    triple = next(tuple(r["tags"][:3]) for r in rows if len(r["tags"]) >= 3)
+    for group in (triple, triple[::-1], (tags[0], tags[0]), ("不存在的标签",),
+                  (tags[0], "不存在的标签"), (tags[0], "x') OR true --")):
+        compare(Filters(tags=group))
     for q in ("千", "生", "星", "梦", "不存在的片名", "%", "_", "!", "' OR 1=1 --"):
         compare(Filters(q=q))
     for q, group in [("星", ("科幻", "冒险")), ("星", ("爱情",)), ("千", ("剧情",)), ("梦", ("科幻",))]:
         compare(Filters(q, group))
     log("PASS sql guest films=10 pages=5+5 tags=16 pairs=120 keywords=9 keyword_with_tags=4 "
-        "tag_counts=true stable_order=true literal_wildcards=true")
+        "extra_tag_cases=6 tag_counts=true stable_order=true literal_wildcards=true")
 
     for row in rows:
         result = store.movie(row["work_id"], 1)

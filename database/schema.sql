@@ -86,6 +86,7 @@ SELECT to_regnamespace('pj2') IS NULL AS fresh \gset
 
     SET LOCAL ROLE pj2_owner;
     \ir init/01_tables.sql
+    \ir init/01b_title.sql
     \ir init/02_internal.sql
     \ir init/03_triggers.sql
     \ir init/04_statistics.sql

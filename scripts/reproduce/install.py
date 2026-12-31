@@ -43,7 +43,7 @@ def install(cluster, db):
         db.execute("SET LOCAL ROLE pj2_guard")
         db.execute("ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC")
         db.execute("SET LOCAL ROLE pj2_owner")
-        for filename in ("01_tables","02_internal","03_triggers","04_statistics","05_public"):
+        for filename in ("01_tables","01b_title","02_internal","03_triggers","04_statistics","05_public"):
             module(db,filename)
         db.execute("SET LOCAL ROLE pj2_guard")
         for filename in ("06_sessions","07_community","07b_social","08_import","09_access"):
@@ -54,7 +54,15 @@ def install(cluster, db):
         db.execute("SET LOCAL ROLE NONE")
         db.execute("REVOKE CREATE ON DATABASE new_douban_repro FROM pj2_owner")
         audit(cluster, db)
-    print("PASS schema tables=24 functions=26 views=9 triggers=13 temporary_create=false roles=6 nologin=true")
+        indexes = db.execute("""SELECT count(*) AS n,
+                bool_and(x.indisvalid AND x.indisready) AS ready,
+                array_agg(i.relname ORDER BY i.relname) FILTER
+                    (WHERE i.relname IN ('ix_work_tags_tag_reverse','ix_works_title')) AS lookups
+            FROM pg_index x JOIN pg_class i ON i.oid=x.indexrelid
+            WHERE i.relnamespace='pj2'::regnamespace""").fetchone()
+        require(indexes == dict(n=46, ready=True, lookups=["ix_work_tags_tag_reverse","ix_works_title"]),
+                "missing catalog indexes")
+    print("PASS schema tables=24 functions=26 views=9 triggers=13 indexes=46 temporary_create=false roles=6 nologin=true")
 
 
 def import_sample(cluster, db, parts):

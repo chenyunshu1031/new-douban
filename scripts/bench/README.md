@@ -2,6 +2,8 @@
 
 [数据规模、图表和可直接查看的计划](../../docs/experiments/README.md)随源码提供。网站复现和七类验收无需运行这里的程序。
 
+[片名与标签复测](../../docs/experiments/README.md#catalog-search)使用独立入口 `python -m scripts.bench.search`，直接比较原查询与新版应用 SQL。下文的原实验保留 33、39、45 个索引的三组配置，以便复核历史数据。
+
 [造数脚本](seed.sql)生成合成数据。[查询构造](cases.py)读取项目建表、索引、视图与动态函数定义，组合三种规模和三组索引。[实验库管理](database.py)检查实例和数据库标记。[测量程序](measure.py)核对聚合、计划和写入回滚。[图表程序](report.py)读取完整实验目录生成图表。
 
 ## 可离线进行的检查

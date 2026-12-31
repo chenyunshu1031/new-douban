@@ -9,7 +9,7 @@ from psycopg.pq import TransactionStatus
 from starlette.datastructures import QueryParams
 
 from app.accounts import Accounts, InvalidSession
-from app.catalog import Filters, MAX_ID, detail, pages, positive
+from app.catalog import Filters, MAX_ID, detail, matching_works, pages, positive
 from app.main import ORIGIN, create_app, templates
 from app.security import SESSION, new_token, session_digest
 
@@ -57,10 +57,12 @@ def test_single_snapshot_bound_search_order_and_detail():
     assert "REPEATABLE READ, READ ONLY" in calls[0][0]
     bound = [a for a in calls if len(a)>1]
     assert len(bound) == 2
-    assert all(needle not in stmt and "科幻" not in stmt and "c.tags @>" in stmt
+    match, _ = matching_works(f)
+    assert all(needle not in stmt and "科幻" not in stmt and match in stmt
                and params["pattern"] == f.pattern() and params["tags"] == list(f.tags)
                for stmt, params in bound)
-    assert "ORDER BY c.work_id LIMIT" in bound[1][0]
+    assert "v_catalog" not in bound[0][0]
+    assert "ORDER BY s.work_id LIMIT" in bound[1][0] and bound[1][0].endswith("ORDER BY film.work_id")
     assert bound[1][1]["source"] == 123 and bound[1][1]["offset"] == 5
     conn = MagicMock()
     conn.execute.return_value.fetchone.return_value = dict(review_count=6)
@@ -71,6 +73,24 @@ def test_single_snapshot_bound_search_order_and_detail():
     assert "created_at DESC, review_id DESC" in actual[1][0] and actual[1][1] == (55,5,5)
     assert actual[2][1] == (55,123)
     assert [pages(n,5) for n in (0,1,5,6,10,11)] == [1,1,1,2,2,3]
+
+
+def test_tag_intersection_uses_public_rows_and_bound_distinct_names():
+    other = "x') OR true --"
+    sql, bound = matching_works(Filters(tags=("科幻", other, "科幻")))
+    assert bound == {"tags": ["科幻", other]}
+    assert "科幻" not in sql and other not in sql
+    assert "pj2.v_work_tags" in sql and "pj2.work_tags" not in sql and "@>" not in sql
+    assert "GROUP BY wt.work_id" in sql and "HAVING count(*) = cardinality(" in sql
+    assert "ILIKE" not in sql
+
+
+def test_unfiltered_ids_skip_tag_lookup_and_keyword_is_literal():
+    sql, bound = matching_works(Filters())
+    assert "v_work_tags" not in sql and "ILIKE" not in sql and bound == {}
+    sql, bound = matching_works(Filters("星!%_"))
+    assert bound == {"pattern": "%星!!!%!_%"}
+    assert "v_work_tags" not in sql and "ILIKE" in sql and "ESCAPE '!'" in sql
 
 
 @pytest.mark.anyio

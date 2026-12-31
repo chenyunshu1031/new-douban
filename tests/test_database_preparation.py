@@ -51,6 +51,15 @@ def test_single_transaction_and_replay_boundary():
     assert chunks.count("CREATE TABLE pj2.") == 24
 
 
+def test_title_index_is_partial_nonunique_and_installed_in_both_paths():
+    title = read(INIT / "01b_title.sql")
+    assert "CREATE INDEX ix_works_title ON pj2.works (title) WHERE state='active';" in title
+    assert "UNIQUE" not in title and "EXTENSION" not in title
+    assert "ix_work_tags_tag_reverse ON pj2.work_tags (tag_id, work_id)" in read(INIT / "01_tables.sql")
+    assert r"\ir init/01b_title.sql" in read(DB / "schema.sql")
+    assert '"01b_title"' in read(DB.parent / "scripts/reproduce/install.py")
+
+
 def test_s2_uses_only_the_marked_test_database_and_closes_temporary_access():
     entry = read(DB / "schema.sql")
     run = read(DB / "s2/run.sql")

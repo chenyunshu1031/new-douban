@@ -109,12 +109,28 @@ def pages(count, size):
     return max(1, (count + size - 1) // size)
 
 
-# v_catalog is already one row per work. A tag intersection must not multiply that row.
-MATCH = """
- WHERE c.work_type = 'movie'
-   AND (%(pattern)s::text IS NULL OR c.title ILIKE %(pattern)s ESCAPE '!')
-   AND c.tags @> %(tags)s::text[]
-"""
+def matching_works(filters):
+    """One row per work, before projecting credits, tag arrays or review counts."""
+    query = " FROM pj2.v_stats s WHERE s.work_type='movie'"
+    args = {}
+    if filters.q:
+        query += " AND s.title ILIKE %(pattern)s ESCAPE '!'"
+        args["pattern"] = filters.pattern()
+    tags = list(dict.fromkeys(filters.tags))
+    if tags:
+        # Both tag_key and (work_id, tag_id) are unique. Each selected tag can
+        # contribute at most one row per work, and an unknown tag cannot match.
+        query += """
+          AND s.work_id IN (
+              SELECT wt.work_id FROM pj2.v_work_tags wt
+              WHERE wt.tag_key = ANY(%(tags)s::text[])
+              GROUP BY wt.work_id
+              HAVING count(*) = cardinality(%(tags)s::text[])
+          )"""
+        args["tags"] = tags
+    return query, args
+
+
 # Use at most one latest approved reference for this source and work. The two review
 # sets are read separately. No joins between users, tags, ratings or comments here.
 FILMS = """
@@ -136,22 +152,34 @@ TAG_OPTIONS = """
  WHERE s.work_type='movie'
  GROUP BY t.tag_key ORDER BY uses DESC, t.tag_key, min(t.tag_id)
 """
+FEATURED = FILMS + """
+ WHERE c.work_id = (
+     SELECT s.work_id FROM pj2.v_stats s
+     WHERE s.work_type='movie' AND s.title=%(title)s AND left(s.release_value,4)=%(year)s
+     ORDER BY s.work_id LIMIT 1
+ )"""
+
+
+def listing_sql(filters):
+    match, args = matching_works(filters)
+    ids = "SELECT s.work_id" + match + " ORDER BY s.work_id LIMIT %(size)s OFFSET %(offset)s"
+    # Limit narrow IDs first. Look up the full projections for just this page.
+    rows = ("SELECT film.* FROM (" + ids + ") picked CROSS JOIN LATERAL ("
+            + FILMS + " WHERE c.work_id = picked.work_id LIMIT 1) film ORDER BY film.work_id")
+    return "SELECT count(*) AS n" + match, rows, args
 
 
 def browse(conn, source, filters, *, home=False):
-    args = {"pattern": filters.pattern(), "tags": list(filters.tags), "source": source}
-    total = conn.execute("SELECT count(*) AS n FROM pj2.v_catalog c" + MATCH, args).fetchone()["n"]
+    count_sql, rows_sql, args = listing_sql(filters)
+    total = conn.execute(count_sql, args).fetchone()["n"]
     count = pages(total, PAGE_SIZE)
     page = min(filters.page, count)
-    args.update(size=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
-    rows = conn.execute(FILMS + MATCH + """
-        ORDER BY c.work_id LIMIT %(size)s OFFSET %(offset)s""", args).fetchall()
+    rows = conn.execute(rows_sql, dict(args, source=source, size=PAGE_SIZE,
+                                       offset=(page - 1) * PAGE_SIZE)).fetchall()
     options = conn.execute(TAG_OPTIONS).fetchall()
     featured = None
     if home:
-        featured = conn.execute(FILMS + """
-            WHERE c.work_type='movie' AND c.title=%(title)s AND left(c.release_value,4)=%(year)s
-            ORDER BY c.work_id LIMIT 1""", dict(source=source, title="千与千寻", year="2001")).fetchone()
+        featured = conn.execute(FEATURED, dict(source=source, title="千与千寻", year="2001")).fetchone()
     return dict(films=rows, total=total, pages=count, page=page, options=options, featured=featured)
 
 

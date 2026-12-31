@@ -28,7 +28,7 @@ BEGIN
           WHERE c.relnamespace='pj2'::regnamespace AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped)<>109
        OR (SELECT count(*) FROM pg_class WHERE relnamespace='pj2'::regnamespace AND relkind='S')<>11
        OR (SELECT count(*) FROM pg_class WHERE relnamespace='pj2'::regnamespace AND relkind='i'
-           AND oid IN (SELECT indexrelid FROM pg_index WHERE indisvalid AND indisready))<>45 THEN
+           AND oid IN (SELECT indexrelid FROM pg_index WHERE indisvalid AND indisready))<>46 THEN
         RAISE EXCEPTION 'S2 model counts mismatch: %',counts;
     END IF;
     FOR t IN SELECT relname FROM pg_class WHERE relnamespace='pj2'::regnamespace AND relkind='r' LOOP

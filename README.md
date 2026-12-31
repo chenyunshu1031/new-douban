@@ -24,7 +24,7 @@
 | [scripts/reproduce/](scripts/reproduce/) | 独立 PostgreSQL 实例的初始化、启动、停止与实库验证 |
 | [data/sample/](data/sample/) | [真实电影 JSON](data/sample/movies.douban.clean.json)、采集步骤和清洗规则 |
 | [tests/](tests/) | 自动化测试、浏览器检查和测试专用合成数据 |
-| [docs/](docs/) | 数据库设计、ER 图、测试用例、查询实验及执行计划 |
+| [docs/](docs/) | 数据库设计文档、ER 图及系统测试记录 |
 
 <a id="local-run"></a>
 
@@ -125,11 +125,18 @@ $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $python -E -s -B -X utf8 -u -m scripts.reproduce verify --db-port 55439 --web-port 18017
 ```
 
-程序会自动建库、导入、重启并执行[七类测试](docs/S10_TESTS.md)，最后检查实际 HTTP 响应。成功时退出码为 0，末行包含 `PJ2_S10_OK  7/7`。测试账号与互动记录回滚，独立实例停止，验证目录保留。多表连接与索引性能实验使用独立的合成数据，详见[实验脚本说明](scripts/bench/README.md)。
+程序完成建库和数据导入后，重启独立数据库实例，执行[七类测试](docs/S10_TESTS.md)，并通过 HTTP 请求检查网站响应。
 
-## 大作业二提交文档
+全部通过后，终端显示 `PJ2_S10_OK  7/7`，程序退出码为 0。测试账号及互动记录随事务回滚，独立实例自动停止，验证目录保留。
 
-- [数据库设计文档](docs/DATABASE_DESIGN.md)
-- [完整 ER 图](docs/diagrams/final/er-all.svg) · [交互版 ER 图](docs/diagrams/final/ER.html)（下载项目后在浏览器中打开）
-- [测试用例及结果](docs/S10_TESTS.md) · [查询实验及执行计划](docs/experiments/README.md)
-- [AI 使用日志节选](AI_USAGE_LOG.md) · [清洗样例说明](data/sample/README.md)
+## 项目文档
+
+| 文档 | 内容 |
+|---|---|
+| [数据库设计文档](docs/DATABASE_DESIGN.md) | 需求分析、关系模式、数据字典、完整性约束及索引设计 |
+| [完整 ER 图](docs/diagrams/final/er-all.svg) | 24 张表及其关联关系。下载项目后可在浏览器中打开[交互版 ER 图](docs/diagrams/final/ER.html) |
+| [测试用例及结果](docs/S10_TESTS.md) | 七类测试的步骤、输入、预期输出、实际结果及关键截图 |
+| [AI 使用日志](AI_USAGE_LOG.md) | 主要开发任务、提示词、生成结果及修改记录 |
+| [示例数据说明](data/sample/README.md) | 数据来源、采集过程、清洗规则及导入结果 |
+
+评分聚合与查询性能的补充数据见[实验记录与执行计划](docs/experiments/README.md)，复现方法见[实验脚本说明](scripts/bench/README.md)。
